@@ -500,17 +500,17 @@
         <div class="section-title"><i class="bi bi-qr-code-scan text-primary"></i> Scan Kartu Keluarga (AI OCR)</div>
         <p class="text-muted small mb-3">Gunakan untuk pendataan KK baru maupun mencatat <b>Penduduk Masuk (Pendatang)</b>.</p>
 
-        <input type="file" id="fotoKK" accept="image/*" capture="environment" class="d-none" onchange="onFotoDipilih(this, false)">
+        <input type="file" id="fotoKK" accept="image/*" class="d-none" onchange="onFotoDipilih(this, false)">
 
         <div class="upload-box mb-2" onclick="document.getElementById('fotoKK').click()">
           <div id="placeholderKamera">
             <div class="upload-icon-circle"><i class="bi bi-camera-fill"></i></div>
-            <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret Foto KK</h6>
+            <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret / Pilih Foto KK</h6>
             <p class="text-muted small mb-0">Pastikan posisi kertas rata & tulisan NIK terbaca jelas</p>
           </div>
           <div id="previewFotoBox" style="display:none;">
             <img id="imgPreviewKK" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 220px; object-fit: contain;">
-            <div class="small text-primary fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk jepret ulang</div>
+            <div class="small text-primary fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk ganti gambar</div>
           </div>
         </div>
 
@@ -694,18 +694,18 @@
         <!-- FORM PENDATANG MASUK -->
         <div id="formPendatang" class="border rounded-3 p-3 bg-light" style="display:none;">
           <h6 class="fw-bold text-success mb-2"><i class="bi bi-person-plus-fill"></i> Scan KK Pendatang Baru</h6>
-          <p class="small text-muted mb-3">Jepret foto KK pendatang baru untuk langsung dimasukkan ke database warga aktif dan tab Masuk_Penduduk.</p>
+          <p class="small text-muted mb-3">Jepret atau pilih foto KK pendatang baru untuk langsung dimasukkan ke database warga aktif dan tab Masuk_Penduduk.</p>
           
-          <input type="file" id="fotoKKPendatang" accept="image/*" capture="environment" class="d-none" onchange="onFotoDipilih(this, true)">
+          <input type="file" id="fotoKKPendatang" accept="image/*" class="d-none" onchange="onFotoDipilih(this, true)">
 
           <div class="upload-box bg-white mb-2 py-3" onclick="document.getElementById('fotoKKPendatang').click()">
             <div id="placeholderKameraPendatang">
               <div class="upload-icon-circle mb-2" style="width:48px; height:48px; font-size:1.4rem;"><i class="bi bi-camera-fill"></i></div>
-              <div class="fw-bold small text-dark">Ketuk untuk Jepret Foto KK Pendatang</div>
+              <div class="fw-bold small text-dark">Ketuk untuk Jepret / Pilih Foto KK Pendatang</div>
             </div>
             <div id="previewFotoBoxPendatang" style="display:none;">
               <img id="imgPreviewKKPendatang" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 180px; object-fit: contain;">
-              <div class="small text-success fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk jepret ulang</div>
+              <div class="small text-success fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk ganti gambar</div>
             </div>
           </div>
 
@@ -716,7 +716,21 @@
       </div>
 
       <div class="content-card">
-        <div class="section-title mb-3"><i class="bi bi-journal-text text-success"></i> Buku Catatan Mutasi</div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="section-title mb-0"><i class="bi bi-journal-text text-success"></i> Buku Catatan Mutasi (LAMPID)</div>
+          <div class="d-flex gap-1 flex-wrap">
+            <select id="filterJenisMutasiEkspor" class="form-select form-select-sm" style="width:auto;">
+              <option value="SEMUA">Semua Mutasi</option>
+              <option value="KELAHIRAN">Kelahiran Saja</option>
+              <option value="KEMATIAN">Kematian Saja</option>
+              <option value="PINDAH KELUAR">Pindah Keluar Saja</option>
+              <option value="PENDUDUK MASUK">Penduduk Masuk Saja</option>
+            </select>
+            <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelMutasi()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+            </button>
+          </div>
+        </div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover table-sm align-middle mb-0">
             <thead class="table-success text-nowrap">
@@ -800,6 +814,12 @@
               </div>
             </div>
 
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-muted">Daftar Agenda Surat Keluar</span>
+              <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSuratKeluar()">
+                <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Surat Keluar
+              </button>
+            </div>
             <div class="table-responsive">
               <table class="table table-bordered table-hover table-sm align-middle mb-0">
                 <thead class="table-primary text-nowrap">
@@ -854,6 +874,12 @@
               </div>
             </div>
 
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="small fw-bold text-muted">Daftar Agenda Surat Masuk</span>
+              <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSuratMasuk()">
+                <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Surat Masuk
+              </button>
+            </div>
             <div class="table-responsive">
               <table class="table table-bordered table-hover table-sm align-middle mb-0">
                 <thead class="table-success text-nowrap">
@@ -880,7 +906,12 @@
     <!-- ========================================== -->
     <section id="page-data" class="app-page" style="display:none;">
       <div class="content-card">
-        <div class="section-title mb-2"><i class="bi bi-person-lines-fill text-primary"></i> Daftar Penduduk Aktif</div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div class="section-title mb-0"><i class="bi bi-person-lines-fill text-primary"></i> Daftar Penduduk Aktif</div>
+          <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="eksporExcelWarga()">
+            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+          </button>
+        </div>
         <div class="row g-2 mb-3">
           <div class="col-8">
             <div class="input-group input-group-sm">
@@ -946,11 +977,14 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  // URL WEB APP GOOGLE APPS SCRIPT (Ganti dengan URL /exec hasil deploy V2 Anda)
+  // URL WEB APP GOOGLE APPS SCRIPT
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycby5YNAKBgtp-60NRu8Zys0SK4cWBV3XhE8idiu55xJq13LcBMKlBWpqPPwabdRSV3QI/exec";
 
   let currentSession = null;
   let globalWarga = [];
+  let globalMutasi = [];
+  let globalSuratKeluar = [];
+  let globalSuratMasuk = [];
   let modePendatang = false;
 
   const URUTAN_PADUKUHAN = [
@@ -992,7 +1026,6 @@
     document.getElementById('smTglSurat').value = tglStr;
     document.getElementById('smTglTerima').value = tglStr;
 
-    // Cek sesi tersimpan di HP
     const saved = localStorage.getItem("sidukuh_v2_session");
     if (saved) {
       try {
@@ -1487,7 +1520,7 @@
     globalWarga.filter(w => w.nama.toLowerCase().includes(q) || w.nik.includes(q)).forEach(w => {
       const opt = document.createElement('option');
       opt.value = w.nik;
-      opt.text = `${w.nama} (${w.nik}) — ${w.padukuhan} RT ${w.rt}`;
+      opt.text = `${w.nama} (${w.nik}) — ${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan} RT ${w.rt}`;
       sel.appendChild(opt);
     });
   }
@@ -1508,7 +1541,6 @@
   }
 
   function hitungRekapBeranda(wargaList, rekapPadukuhan) {
-    // Rekap 10 Padukuhan (Admin Kalurahan)
     if (currentSession && currentSession.isAdmin && rekapPadukuhan) {
       const padContainer = document.getElementById('rekapPadukuhanContainer');
       padContainer.innerHTML = "";
@@ -1601,12 +1633,15 @@
       if (!res) return;
 
       globalWarga = res.warga || [];
+      globalMutasi = res.mutasi || [];
+      globalSuratKeluar = res.suratKeluar || [];
+      globalSuratMasuk = res.suratMasuk || [];
+
       document.getElementById('statWarga').innerText = res.totalWarga;
       document.getElementById('statKK').innerText = res.totalKK;
       document.getElementById('statLaki').innerText = res.laki;
       document.getElementById('statPerempuan').innerText = res.perempuan;
 
-      // Saran nomor surat keluar otomatis
       const today = new Date();
       const romawi = getRomawiBulan(today.getMonth() + 1);
       const tahun = today.getFullYear();
@@ -1618,7 +1653,6 @@
 
       hitungRekapBeranda(globalWarga, res.rekapPadukuhan);
 
-      // Render Tabel Warga
       const tbody = document.getElementById('tbodyWarga');
       tbody.innerHTML = "";
       globalWarga.forEach(w => {
@@ -1641,7 +1675,6 @@
         tbody.appendChild(tr);
       });
 
-      // Isi Dropdown Kepala Keluarga
       const selKK = document.getElementById('pilihKKLahir');
       selKK.innerHTML = '<option value="">-- Pilih Kepala Keluarga --</option>';
       globalWarga.filter(w => w.hubungan.includes("KEPALA")).forEach(k => {
@@ -1653,10 +1686,9 @@
 
       saringSelectWarga();
 
-      // Render Tabel Mutasi
       const tbodyM = document.getElementById('tbodyMutasi');
       tbodyM.innerHTML = "";
-      (res.mutasi || []).forEach(m => {
+      globalMutasi.forEach(m => {
         let badge = "bg-secondary";
         if (m.jenis === "KELAHIRAN") badge = "bg-primary";
         if (m.jenis === "PENDUDUK MASUK") badge = "bg-success";
@@ -1677,10 +1709,9 @@
         tbodyM.appendChild(tr);
       });
 
-      // Render Tabel Surat Keluar
       const tbodySK = document.getElementById('tbodySuratKeluar');
       tbodySK.innerHTML = "";
-      (res.suratKeluar || []).forEach(s => {
+      globalSuratKeluar.forEach(s => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="text-center">${s.no}</td>
@@ -1695,10 +1726,9 @@
         tbodySK.appendChild(tr);
       });
 
-      // Render Tabel Surat Masuk
       const tbodySM = document.getElementById('tbodySuratMasuk');
       tbodySM.innerHTML = "";
-      (res.suratMasuk || []).forEach(s => {
+      globalSuratMasuk.forEach(s => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="text-center fw-bold">${s.no_agenda}</td>
@@ -1729,6 +1759,135 @@
       const matchRT = (selectedRT === "" || rowRT === selectedRT);
       tr.style.display = (matchText && matchRT) ? '' : 'none';
     });
+  }
+
+  // ==========================================
+  // FITUR EKSPOR EXCEL (.XLS) LENGKAP
+  // ==========================================
+  function downloadFileExcel(judulLaporan, headers, rowsData, namaFilePrefix) {
+    const wilayahLabel = currentSession.isAdmin
+      ? document.getElementById('adminFilterPadukuhan').value
+      : (currentSession.padukuhan === "MENDIR0" ? "MENDIRO" : currentSession.padukuhan);
+    const tglFile = new Date().toISOString().slice(0, 10);
+
+    let html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <h3>${judulLaporan} - WILAYAH ${wilayahLabel}</h3>
+        <p>Kalurahan Gulurejo, Kapanewon Lendah | Dicetak: ${tglFile}</p>
+        <table border="1">
+          <thead>
+            <tr style="background-color:#1e3c72; color:#ffffff; font-weight:bold;">
+              ${headers.map(h => `<th>${h}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+    `;
+
+    rowsData.forEach(row => {
+      html += "<tr>";
+      row.forEach(cell => {
+        html += `<td style="mso-number-format:'\\@';">${cell ?? ""}</td>`;
+      });
+      html += "</tr>";
+    });
+
+    html += `</tbody></table></body></html>`;
+
+    const blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${namaFilePrefix}_${wilayahLabel}_${tglFile}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function eksporExcelWarga() {
+    if (!globalWarga || globalWarga.length === 0) {
+      alert("Belum ada data penduduk untuk diekspor!");
+      return;
+    }
+    const selectedRT = document.getElementById('filterRT').value;
+    const keyword = document.getElementById('cariWarga').value.toLowerCase().trim();
+
+    const filtered = globalWarga.filter(w => {
+      const matchRT = (selectedRT === "" || (w.rt || "") === selectedRT);
+      const teks = `${w.no_kk} ${w.nik} ${w.nama} ${w.alamat} ${w.pekerjaan}`.toLowerCase();
+      return matchRT && (keyword === "" || teks.includes(keyword));
+    });
+
+    if (filtered.length === 0) {
+      alert("Tidak ada data warga sesuai filter saat ini.");
+      return;
+    }
+
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Agama", "Status_Hubungan", "Jenis_Pekerjaan"];
+    const rows = filtered.map((w, i) => [
+      i + 1,
+      w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+      w.no_kk, w.nik, w.nama, w.jk, w.tempat_lahir, w.tgl_lahir,
+      w.alamat, w.rt, w.rw, w.agama, w.hubungan, w.pekerjaan
+    ]);
+
+    const suffix = selectedRT ? `Data_Penduduk_RT_${selectedRT}` : "Data_Penduduk";
+    downloadFileExcel("DATA PENDUDUK AKTIF", headers, rows, suffix);
+  }
+
+  function eksporExcelMutasi() {
+    if (!globalMutasi || globalMutasi.length === 0) {
+      alert("Belum ada catatan mutasi untuk diekspor!");
+      return;
+    }
+    const pilihJenis = document.getElementById('filterJenisMutasiEkspor').value;
+    const targetJenis = (pilihJenis === "KEMATIAN") ? "MENINGGAL" : pilihJenis;
+
+    const filtered = globalMutasi.filter(m => targetJenis === "SEMUA" || m.jenis === targetJenis);
+    if (filtered.length === 0) {
+      alert("Belum ada data untuk kategori mutasi yang dipilih.");
+      return;
+    }
+
+    const headers = ["No", "Padukuhan", "Tanggal_Peristiwa", "Bulan_Tahun", "Jenis_Mutasi", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Alamat", "Keterangan"];
+    const rows = filtered.map((m, i) => [
+      i + 1,
+      m.padukuhan === "MENDIR0" ? "MENDIRO" : m.padukuhan,
+      m.tgl, m.bulan_tahun, m.jenis, m.no_kk, m.nik, m.nama, m.jk, m.alamat, m.ket
+    ]);
+
+    const namaPrefix = pilihJenis === "SEMUA" ? "Buku_Mutasi_LAMPID" : `Mutasi_${pilihJenis.replace(/\s+/g, "_")}`;
+    downloadFileExcel(`LAPORAN MUTASI (${pilihJenis})`, headers, rows, namaPrefix);
+  }
+
+  function eksporExcelSuratKeluar() {
+    if (!globalSuratKeluar || globalSuratKeluar.length === 0) {
+      alert("Belum ada data Agenda Surat Keluar untuk diekspor!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Tahun", "No_Urut", "Nomor_Surat", "Tanggal_Surat", "Jenis_Surat", "Tujuan_Surat", "Perihal", "Keterangan"];
+    const rows = globalSuratKeluar.map((s, i) => [
+      i + 1,
+      s.padukuhan === "MENDIR0" ? "MENDIRO" : s.padukuhan,
+      s.tahun, s.no_urut, s.nomor_surat, s.tgl_surat, s.jenis_surat, s.tujuan, s.perihal, s.keterangan
+    ]);
+
+    downloadFileExcel("AGENDA SURAT KELUAR", headers, rows, "Agenda_Surat_Keluar");
+  }
+
+  function eksporExcelSuratMasuk() {
+    if (!globalSuratMasuk || globalSuratMasuk.length === 0) {
+      alert("Belum ada data Agenda Surat Masuk untuk diekspor!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Tahun", "No_Agenda", "Nomor_Surat_Asal", "Tanggal_Surat", "Tanggal_Diterima", "Pengirim", "Perihal", "Disposisi_Tindak_Lanjut"];
+    const rows = globalSuratMasuk.map((s, i) => [
+      i + 1,
+      s.padukuhan === "MENDIR0" ? "MENDIRO" : s.padukuhan,
+      s.tahun, s.no_agenda, s.nomor_surat_asal, s.tgl_surat, s.tgl_terima, s.pengirim, s.perihal, s.keterangan
+    ]);
+
+    downloadFileExcel("AGENDA SURAT MASUK", headers, rows, "Agenda_Surat_Masuk");
   }
 </script>
 </body>
