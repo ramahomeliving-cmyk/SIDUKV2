@@ -1598,9 +1598,13 @@
 
     wargaList.forEach(w => {
       const rt = w.rt || "Lainnya";
-      if (!rtMap[rt]) rtMap[rt] = { total: 0, kk: new Set() };
+      if (!rtMap[rt]) rtMap[rt] = { total: 0, kk: new Set(), l: 0, p: 0 };
       rtMap[rt].total++;
       if (w.no_kk) rtMap[rt].kk.add(w.no_kk);
+
+      const jk = (w.jk || "").toUpperCase();
+      if (jk === "LAKI-LAKI" || jk === "L") rtMap[rt].l++;
+      else if (jk === "PEREMPUAN" || jk === "P") rtMap[rt].p++;
 
       const umur = hitungUmur(w.tgl_lahir);
       if (umur >= 0) {
@@ -1636,12 +1640,19 @@
       const col = document.createElement('div');
       col.className = "col-6 col-md-4";
       col.innerHTML = `
-        <div class="p-3 rounded-3 border bg-light d-flex justify-content-between align-items-center">
-          <div>
-            <div class="fw-bold text-dark" style="font-size:0.85rem;">RT ${rt}</div>
-            <small class="text-muted" style="font-size:0.72rem;">${rtMap[rt].kk.size} KK</small>
+        <div class="p-3 rounded-3 border bg-light h-100 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-start gap-1">
+            <div>
+              <div class="fw-bold text-dark" style="font-size:0.85rem;">RT ${rt}</div>
+              <small class="text-muted" style="font-size:0.72rem;">${rtMap[rt].kk.size} KK</small>
+            </div>
+            <span class="badge bg-primary rounded-pill px-2 py-1">${rtMap[rt].total} Jiwa</span>
           </div>
-          <span class="badge bg-primary rounded-pill px-2 py-1">${rtMap[rt].total} Jiwa</span>
+          <div class="mt-2 pt-1 border-top d-flex align-items-center gap-2" style="font-size:0.73rem;">
+            <span class="fw-semibold" style="color:#0284c7;">L: ${rtMap[rt].l}</span>
+            <span class="text-muted">•</span>
+            <span class="fw-semibold text-danger">P: ${rtMap[rt].p}</span>
+          </div>
         </div>
       `;
       rtContainer.appendChild(col);
