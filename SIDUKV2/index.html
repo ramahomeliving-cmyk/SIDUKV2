@@ -493,24 +493,24 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- HALAMAN 2: SCAN KK                         -->
+    <!-- HALAMAN 2: SCAN KK (KAMERA LANGSUNG)       -->
     <!-- ========================================== -->
     <section id="page-scan" class="app-page" style="display:none;">
       <div class="content-card">
         <div class="section-title"><i class="bi bi-qr-code-scan text-primary"></i> Scan Kartu Keluarga (AI OCR)</div>
         <p class="text-muted small mb-3">Gunakan untuk pendataan KK baru maupun mencatat <b>Penduduk Masuk (Pendatang)</b>.</p>
 
-        <input type="file" id="fotoKK" accept="image/*" class="d-none" onchange="onFotoDipilih(this, false)">
+        <input type="file" id="fotoKK" accept="image/*" capture="environment" class="d-none" onchange="onFotoDipilih(this, false)">
 
         <div class="upload-box mb-2" onclick="document.getElementById('fotoKK').click()">
           <div id="placeholderKamera">
             <div class="upload-icon-circle"><i class="bi bi-camera-fill"></i></div>
-            <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret / Pilih Foto KK</h6>
+            <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret Foto KK</h6>
             <p class="text-muted small mb-0">Pastikan posisi kertas rata & tulisan NIK terbaca jelas</p>
           </div>
           <div id="previewFotoBox" style="display:none;">
             <img id="imgPreviewKK" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 220px; object-fit: contain;">
-            <div class="small text-primary fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk ganti gambar</div>
+            <div class="small text-primary fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk jepret ulang</div>
           </div>
         </div>
 
@@ -691,21 +691,21 @@
           </div>
         </div>
 
-        <!-- FORM PENDATANG MASUK -->
+        <!-- FORM PENDATANG MASUK (KAMERA LANGSUNG) -->
         <div id="formPendatang" class="border rounded-3 p-3 bg-light" style="display:none;">
           <h6 class="fw-bold text-success mb-2"><i class="bi bi-person-plus-fill"></i> Scan KK Pendatang Baru</h6>
-          <p class="small text-muted mb-3">Jepret atau pilih foto KK pendatang baru untuk langsung dimasukkan ke database warga aktif dan tab Masuk_Penduduk.</p>
+          <p class="small text-muted mb-3">Jepret foto KK pendatang baru untuk langsung dimasukkan ke database warga aktif dan tab Masuk_Penduduk.</p>
           
-          <input type="file" id="fotoKKPendatang" accept="image/*" class="d-none" onchange="onFotoDipilih(this, true)">
+          <input type="file" id="fotoKKPendatang" accept="image/*" capture="environment" class="d-none" onchange="onFotoDipilih(this, true)">
 
           <div class="upload-box bg-white mb-2 py-3" onclick="document.getElementById('fotoKKPendatang').click()">
             <div id="placeholderKameraPendatang">
               <div class="upload-icon-circle mb-2" style="width:48px; height:48px; font-size:1.4rem;"><i class="bi bi-camera-fill"></i></div>
-              <div class="fw-bold small text-dark">Ketuk untuk Jepret / Pilih Foto KK Pendatang</div>
+              <div class="fw-bold small text-dark">Ketuk untuk Jepret Foto KK Pendatang</div>
             </div>
             <div id="previewFotoBoxPendatang" style="display:none;">
               <img id="imgPreviewKKPendatang" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 180px; object-fit: contain;">
-              <div class="small text-success fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk ganti gambar</div>
+              <div class="small text-success fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk jepret ulang</div>
             </div>
           </div>
 
