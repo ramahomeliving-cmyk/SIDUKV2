@@ -493,7 +493,7 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- HALAMAN 2: SCAN KK (KAMERA LANGSUNG)       -->
+    <!-- HALAMAN 2: SCAN KK                         -->
     <!-- ========================================== -->
     <section id="page-scan" class="app-page" style="display:none;">
       <div class="content-card">
@@ -501,17 +501,24 @@
         <p class="text-muted small mb-3">Gunakan untuk pendataan KK baru maupun mencatat <b>Penduduk Masuk (Pendatang)</b>.</p>
 
         <input type="file" id="fotoKK" accept="image/*" capture="environment" class="d-none" onchange="onFotoDipilih(this, false)">
+        <input type="file" id="fotoKKGaleri" accept="image/*" class="d-none" onchange="onFotoDipilih(this, false)">
 
         <div class="upload-box mb-2" onclick="document.getElementById('fotoKK').click()">
           <div id="placeholderKamera">
             <div class="upload-icon-circle"><i class="bi bi-camera-fill"></i></div>
-            <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret Foto KK</h6>
+            <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret Foto KK (Kamera)</h6>
             <p class="text-muted small mb-0">Pastikan posisi kertas rata & tulisan NIK terbaca jelas</p>
           </div>
           <div id="previewFotoBox" style="display:none;">
             <img id="imgPreviewKK" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 220px; object-fit: contain;">
-            <div class="small text-primary fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk jepret ulang</div>
+            <div class="small text-primary fw-bold"><i class="bi bi-camera"></i> Ketuk foto untuk jepret ulang</div>
           </div>
+        </div>
+
+        <div class="text-center mb-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="document.getElementById('fotoKKGaleri').click()">
+            <i class="bi bi-images"></i> Atau pilih foto dari Galeri / File PC
+          </button>
         </div>
 
         <button id="btnProsesKK" class="btn btn-primary w-100 py-2.5 fw-bold rounded-pill shadow-sm mt-2" style="display:none;" onclick="mulaiScan(false)">
@@ -691,22 +698,29 @@
           </div>
         </div>
 
-        <!-- FORM PENDATANG MASUK (KAMERA LANGSUNG) -->
+        <!-- FORM PENDATANG MASUK -->
         <div id="formPendatang" class="border rounded-3 p-3 bg-light" style="display:none;">
           <h6 class="fw-bold text-success mb-2"><i class="bi bi-person-plus-fill"></i> Scan KK Pendatang Baru</h6>
           <p class="small text-muted mb-3">Jepret foto KK pendatang baru untuk langsung dimasukkan ke database warga aktif dan tab Masuk_Penduduk.</p>
           
           <input type="file" id="fotoKKPendatang" accept="image/*" capture="environment" class="d-none" onchange="onFotoDipilih(this, true)">
+          <input type="file" id="fotoKKPendatangGaleri" accept="image/*" class="d-none" onchange="onFotoDipilih(this, true)">
 
           <div class="upload-box bg-white mb-2 py-3" onclick="document.getElementById('fotoKKPendatang').click()">
             <div id="placeholderKameraPendatang">
               <div class="upload-icon-circle mb-2" style="width:48px; height:48px; font-size:1.4rem;"><i class="bi bi-camera-fill"></i></div>
-              <div class="fw-bold small text-dark">Ketuk untuk Jepret Foto KK Pendatang</div>
+              <div class="fw-bold small text-dark">Ketuk untuk Jepret Foto KK Pendatang (Kamera)</div>
             </div>
             <div id="previewFotoBoxPendatang" style="display:none;">
               <img id="imgPreviewKKPendatang" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 180px; object-fit: contain;">
-              <div class="small text-success fw-bold"><i class="bi bi-arrow-repeat"></i> Ketuk foto untuk jepret ulang</div>
+              <div class="small text-success fw-bold"><i class="bi bi-camera"></i> Ketuk foto untuk jepret ulang</div>
             </div>
+          </div>
+
+          <div class="text-center mb-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="document.getElementById('fotoKKPendatangGaleri').click()">
+              <i class="bi bi-images"></i> Atau pilih dari Galeri / File PC
+            </button>
           </div>
 
           <button id="btnProsesKKPendatang" class="btn btn-success w-100 fw-bold rounded-pill mt-2" style="display:none;" onclick="mulaiScan(true)">
@@ -1144,6 +1158,16 @@
 
   function onFotoDipilih(input, isPendatang) {
     if (!input.files || !input.files[0]) return;
+
+    // Reset input pasangan agar tidak bentrok antara kamera dan galeri
+    if (isPendatang) {
+      if (input.id === 'fotoKKPendatang') document.getElementById('fotoKKPendatangGaleri').value = "";
+      else document.getElementById('fotoKKPendatang').value = "";
+    } else {
+      if (input.id === 'fotoKK') document.getElementById('fotoKKGaleri').value = "";
+      else document.getElementById('fotoKK').value = "";
+    }
+
     const reader = new FileReader();
     reader.onload = function(e) {
       if (isPendatang) {
@@ -1191,14 +1215,19 @@
 
   function mulaiScan(isPendatang) {
     modePendatang = isPendatang;
-    const fileInput = isPendatang ? document.getElementById('fotoKKPendatang') : document.getElementById('fotoKK');
-    if (!fileInput.files || !fileInput.files[0]) {
-      alert("Ketuk area kamera untuk mengambil foto KK terlebih dahulu!");
+    const fileKamera = isPendatang ? document.getElementById('fotoKKPendatang') : document.getElementById('fotoKK');
+    const fileGaleri = isPendatang ? document.getElementById('fotoKKPendatangGaleri') : document.getElementById('fotoKKGaleri');
+    const fileDipilih = (fileKamera.files && fileKamera.files[0])
+      ? fileKamera.files[0]
+      : (fileGaleri.files && fileGaleri.files[0] ? fileGaleri.files[0] : null);
+
+    if (!fileDipilih) {
+      alert("Ketuk area kamera atau tombol galeri untuk memilih foto KK terlebih dahulu!");
       return;
     }
 
     showLoader("Membaca Foto KK dengan AI...");
-    kompresGambar(fileInput.files[0], async function(base64, mimeType) {
+    kompresGambar(fileDipilih, async function(base64, mimeType) {
       try {
         const res = await callBackend({
           action: "prosesScanKK",
@@ -1304,7 +1333,9 @@
       if (res.status === "success") {
         document.getElementById('hasilArea').style.display = 'none';
         document.getElementById('fotoKK').value = "";
+        document.getElementById('fotoKKGaleri').value = "";
         document.getElementById('fotoKKPendatang').value = "";
+        document.getElementById('fotoKKPendatangGaleri').value = "";
         document.getElementById('placeholderKamera').style.display = 'block';
         document.getElementById('previewFotoBox').style.display = 'none';
         document.getElementById('btnProsesKK').style.display = 'none';
