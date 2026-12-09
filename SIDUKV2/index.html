@@ -679,11 +679,35 @@
         <div id="formKeluarMati" class="border rounded-3 p-3 bg-light" style="display:none;">
           <h6 class="fw-bold text-danger mb-3" id="judulFormKeluarMati">Form Warga Meninggal / Pindah</h6>
           <div class="row g-2">
-            <div class="col-12">
+            <!-- Opsi khusus Pindah Keluar: Perorangan atau 1 KK -->
+            <div class="col-12" id="boxModePindah" style="display:none;">
+              <label class="form-label small fw-bold mb-1">Lingkup Kepindahan</label>
+              <div class="btn-group w-100" role="group">
+                <input type="radio" class="btn-check" name="modePindah" id="modePindahIndividu" value="INDIVIDU" checked onchange="ubahModePindah()">
+                <label class="btn btn-outline-danger btn-sm fw-bold" for="modePindahIndividu">👤 Perorangan (1 Warga)</label>
+
+                <input type="radio" class="btn-check" name="modePindah" id="modePindahKK" value="KK" onchange="ubahModePindah()">
+                <label class="btn btn-outline-danger btn-sm fw-bold" for="modePindahKK">👨‍👩‍👧‍👦 1 Keluarga Penuh (1 KK)</label>
+              </div>
+            </div>
+
+            <!-- Input Mode Perorangan -->
+            <div class="col-12" id="boxPilihIndividu">
               <label class="form-label small fw-bold mb-1">Cari & Pilih Nama Warga</label>
               <input type="text" id="filterDropdownWarga" class="form-control form-control-sm mb-1" placeholder="Ketik nama untuk menyaring..." onkeyup="saringSelectWarga()">
               <select id="pilihWargaMutasi" class="form-select form-select-sm"></select>
             </div>
+
+            <!-- Input Mode 1 KK Penuh -->
+            <div class="col-12" id="boxPilihKKPindah" style="display:none;">
+              <label class="form-label small fw-bold mb-1">Cari & Pilih Kepala Keluarga / No. KK</label>
+              <input type="text" id="filterDropdownKKPindah" class="form-control form-control-sm mb-1" placeholder="Ketik nama kepala keluarga atau No. KK..." onkeyup="saringSelectKKPindah()">
+              <select id="pilihKKPindah" class="form-select form-select-sm mb-2" onchange="tampilkanAnggotaKKPindah()">
+                <option value="">-- Pilih Keluarga yang Pindah --</option>
+              </select>
+              <div id="daftarAnggotaKKPindah" class="bg-white border rounded-3 p-2 small" style="display:none;"></div>
+            </div>
+
             <div class="col-12">
               <label class="form-label small fw-bold mb-1" id="labelTglMutasi">Tanggal Peristiwa</label>
               <input type="text" id="tglMutasiKeluarMati" class="form-control form-control-sm">
@@ -1149,11 +1173,73 @@
       document.getElementById('judulFormKeluarMati').innerText = "Form Pencatatan Kematian Warga";
       document.getElementById('labelTglMutasi').innerText = "Tanggal Meninggal Dunia (DD-MM-YYYY)";
       document.getElementById('labelKetMutasi').innerText = "Keterangan (Penyebab / Tempat Meninggal)";
+      document.getElementById('boxModePindah').style.display = 'none';
+      document.getElementById('modePindahIndividu').checked = true;
+      ubahModePindah();
     } else if (jenis === 'PINDAH KELUAR') {
       document.getElementById('judulFormKeluarMati').innerText = "Form Penduduk Pindah Keluar";
       document.getElementById('labelTglMutasi').innerText = "Tanggal Pindah Keluar (DD-MM-YYYY)";
       document.getElementById('labelKetMutasi').innerText = "Alamat Tujuan Pindah";
+      document.getElementById('boxModePindah').style.display = 'block';
+      saringSelectKKPindah();
     }
+  }
+
+  function ubahModePindah() {
+    const isModeKK = document.getElementById('modePindahKK').checked;
+    document.getElementById('boxPilihIndividu').style.display = isModeKK ? 'none' : 'block';
+    document.getElementById('boxPilihKKPindah').style.display = isModeKK ? 'block' : 'none';
+  }
+
+  function saringSelectKKPindah() {
+    const q = (document.getElementById('filterDropdownKKPindah').value || '').toLowerCase().trim();
+    const sel = document.getElementById('pilihKKPindah');
+    const kkMap = {};
+
+    globalWarga.forEach(w => {
+      if (!w.no_kk) return;
+      if (!kkMap[w.no_kk]) {
+        kkMap[w.no_kk] = { no_kk: w.no_kk, kepala: w.nama, rt: w.rt, padukuhan: w.padukuhan, jumlah: 0 };
+      }
+      kkMap[w.no_kk].jumlah++;
+      if ((w.hubungan || '').toUpperCase().includes('KEPALA')) {
+        kkMap[w.no_kk].kepala = w.nama;
+      }
+    });
+
+    sel.innerHTML = '<option value="">-- Pilih Keluarga yang Pindah --</option>';
+    Object.values(kkMap)
+      .filter(k => k.kepala.toLowerCase().includes(q) || k.no_kk.includes(q))
+      .forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k.no_kk;
+        opt.text = `${k.kepala} — KK: ${k.no_kk} (${k.jumlah} Jiwa, RT ${k.rt})`;
+        sel.appendChild(opt);
+      });
+
+    tampilkanAnggotaKKPindah();
+  }
+
+  function tampilkanAnggotaKKPindah() {
+    const noKK = document.getElementById('pilihKKPindah').value;
+    const box = document.getElementById('daftarAnggotaKKPindah');
+    if (!noKK) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+
+    const anggota = globalWarga.filter(w => w.no_kk === noKK);
+    box.style.display = 'block';
+    box.innerHTML = `<div class="fw-bold text-danger mb-1">Centang anggota yang ikut pindah (${anggota.length} jiwa):</div>` +
+      anggota.map(a => `
+        <div class="form-check mb-1">
+          <input class="form-check-input chk-anggota-pindah" type="checkbox" value="${a.nik}" id="chk_${a.nik}" checked>
+          <label class="form-check-label" for="chk_${a.nik}">
+            <b>${a.nama}</b> <span class="text-muted">(${a.hubungan || '-'} • ${a.nik})</span>
+          </label>
+        </div>
+      `).join('');
   }
 
   function onFotoDipilih(input, isPendatang) {
@@ -1438,31 +1524,52 @@
   }
 
   async function simpanKeluarMati() {
-    const nik = document.getElementById('pilihWargaMutasi').value;
     const jenis = document.getElementById('jenisMutasi').value;
-    if (!nik) {
-      alert("Pilih warga terlebih dahulu!");
-      return;
+    const tglPeristiwa = document.getElementById('tglMutasiKeluarMati').value;
+    const keterangan = document.getElementById('ketMutasiKeluarMati').value;
+    const isModeKK = (jenis === 'PINDAH KELUAR' && document.getElementById('modePindahKK').checked);
+
+    let daftarNIK = [];
+    if (isModeKK) {
+      document.querySelectorAll('.chk-anggota-pindah:checked').forEach(cb => daftarNIK.push(cb.value));
+      if (daftarNIK.length === 0) {
+        alert("Pilih keluarga dan centang minimal 1 anggota yang pindah!");
+        return;
+      }
+      if (!confirm(`Yakin ingin mencatat ${daftarNIK.length} anggota keluarga ini sebagai PINDAH KELUAR?`)) return;
+    } else {
+      const nik = document.getElementById('pilihWargaMutasi').value;
+      if (!nik) {
+        alert("Pilih warga terlebih dahulu!");
+        return;
+      }
+      if (!confirm(`Yakin ingin mengubah status warga ini menjadi ${jenis}?`)) return;
+      daftarNIK = [nik];
     }
 
-    if (!confirm(`Yakin ingin mengubah status warga ini menjadi ${jenis}?`)) return;
-
-    const payload = {
-      jenis: jenis,
-      nik: nik,
-      tgl_peristiwa: document.getElementById('tglMutasiKeluarMati').value,
-      keterangan: document.getElementById('ketMutasiKeluarMati').value
-    };
-
-    showLoader("Memperbarui Status Penduduk...");
+    showLoader(daftarNIK.length > 1 ? `Memproses ${daftarNIK.length} Anggota Keluarga...` : "Memperbarui Status Penduduk...");
     try {
-      const res = await callBackend({ action: "prosesMutasiWarga", payload: payload });
-      hideLoader();
-      alert(res.message);
-      if (res.status === "success") {
-        document.getElementById('ketMutasiKeluarMati').value = "";
-        loadData(false);
+      let berhasil = 0;
+      for (const nik of daftarNIK) {
+        const res = await callBackend({
+          action: "prosesMutasiWarga",
+          payload: {
+            jenis: jenis,
+            nik: nik,
+            tgl_peristiwa: tglPeristiwa,
+            keterangan: keterangan
+          }
+        });
+        if (res.status === "success") berhasil++;
       }
+      hideLoader();
+      alert(`Berhasil mencatat mutasi ${jenis} untuk ${berhasil} warga.`);
+      document.getElementById('ketMutasiKeluarMati').value = "";
+      if (isModeKK) {
+        document.getElementById('pilihKKPindah').value = "";
+        tampilkanAnggotaKKPindah();
+      }
+      loadData(false);
     } catch (err) {
       hideLoader();
       alert("Gagal memperbarui status: " + err.message);
@@ -1727,6 +1834,7 @@
       });
 
       saringSelectWarga();
+      saringSelectKKPindah();
 
       const tbodyM = document.getElementById('tbodyMutasi');
       tbodyM.innerHTML = "";
