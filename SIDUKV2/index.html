@@ -757,7 +757,7 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div class="section-title mb-0"><i class="bi bi-journal-text text-success"></i> Buku Catatan Mutasi (LAMPID)</div>
           <div class="d-flex gap-1 flex-wrap">
-            <select id="filterJenisMutasiEkspor" class="form-select form-select-sm" style="width:auto;">
+            <select id="filterJenisMutasiEkspor" class="form-select form-select-sm" style="width:auto;" onchange="filterTabelMutasi()">
               <option value="SEMUA">Semua Mutasi</option>
               <option value="KELAHIRAN">Kelahiran Saja</option>
               <option value="KEMATIAN">Kematian Saja</option>
@@ -1766,6 +1766,40 @@
     });
   }
 
+  function filterTabelMutasi() {
+    const pilihJenis = document.getElementById('filterJenisMutasiEkspor').value;
+    const targetJenis = (pilihJenis === "KEMATIAN") ? "MENINGGAL" : pilihJenis;
+    const tbodyM = document.getElementById('tbodyMutasi');
+    tbodyM.innerHTML = "";
+
+    const filtered = globalMutasi.filter(m => targetJenis === "SEMUA" || m.jenis === targetJenis);
+    if (filtered.length === 0) {
+      tbodyM.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-3">Belum ada data mutasi untuk kategori ini.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach((m, idx) => {
+      let badge = "bg-secondary";
+      if (m.jenis === "KELAHIRAN") badge = "bg-primary";
+      if (m.jenis === "PENDUDUK MASUK") badge = "bg-success";
+      if (m.jenis === "MENINGGAL") badge = "bg-dark";
+      if (m.jenis === "PINDAH KELUAR") badge = "bg-warning text-dark";
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-center">${idx + 1}</td>
+        <td><span class="badge bg-light text-dark border">${m.padukuhan === 'MENDIR0' ? 'MENDIRO' : m.padukuhan}</span></td>
+        <td class="text-nowrap">${m.tgl}</td>
+        <td><span class="badge ${badge}">${m.jenis}</span></td>
+        <td class="fw-bold text-nowrap">${m.nama}</td>
+        <td>${m.nik}</td>
+        <td>${m.alamat}</td>
+        <td>${m.ket}</td>
+      `;
+      tbodyM.appendChild(tr);
+    });
+  }
+
   async function loadData(showNotif) {
     if (!currentSession) return;
     if (showNotif) showLoader("Menyegarkan Data...");
@@ -1835,29 +1869,7 @@
 
       saringSelectWarga();
       saringSelectKKPindah();
-
-      const tbodyM = document.getElementById('tbodyMutasi');
-      tbodyM.innerHTML = "";
-      globalMutasi.forEach(m => {
-        let badge = "bg-secondary";
-        if (m.jenis === "KELAHIRAN") badge = "bg-primary";
-        if (m.jenis === "PENDUDUK MASUK") badge = "bg-success";
-        if (m.jenis === "MENINGGAL") badge = "bg-dark";
-        if (m.jenis === "PINDAH KELUAR") badge = "bg-warning text-dark";
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="text-center">${m.no}</td>
-          <td><span class="badge bg-light text-dark border">${m.padukuhan === 'MENDIR0' ? 'MENDIRO' : m.padukuhan}</span></td>
-          <td class="text-nowrap">${m.tgl}</td>
-          <td><span class="badge ${badge}">${m.jenis}</span></td>
-          <td class="fw-bold text-nowrap">${m.nama}</td>
-          <td>${m.nik}</td>
-          <td>${m.alamat}</td>
-          <td>${m.ket}</td>
-        `;
-        tbodyM.appendChild(tr);
-      });
+      filterTabelMutasi();
 
       const tbodySK = document.getElementById('tbodySuratKeluar');
       tbodySK.innerHTML = "";
@@ -1938,14 +1950,14 @@
     rowsData.forEach(row => {
       html += "<tr>";
       row.forEach(cell => {
-        html += `<td style="mso-number-format:'\\@';">${cell ?? ""}</td>`;
+        html += `<td style="mso-number-format:'\@';">${cell ?? ""}</td>`;
       });
       html += "</tr>";
     });
 
     html += `</tbody></table></body></html>`;
 
-    const blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const blob = new Blob(["﻿", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `${namaFilePrefix}_${wilayahLabel}_${tglFile}.xls`;
