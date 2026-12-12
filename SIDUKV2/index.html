@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SIDUKUH V2 - Sistem Informasi Kependudukan & Persuratan</title>
+  <title>SIDUKUH - Sistem Informasi Kependudukan Padukuhan</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,36 +25,218 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Layar Login PIN */
+    /* ========================================== */
+    /* LAYAR LOGIN PROFESIONAL (SIDUKUH)          */
+    /* ========================================== */
     .login-screen {
       min-height: 100vh;
-      background: linear-gradient(145deg, #0f294a 0%, #1e40af 55%, #2563eb 100%);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(37, 99, 235, 0.25) 0%, transparent 50%),
+        linear-gradient(155deg, #09192f 0%, #0f294a 45%, #173b6c 100%);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-screen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
     }
 
     .login-card {
       background: #ffffff;
-      border-radius: 24px;
-      padding: 28px 24px;
+      border-radius: 26px;
+      padding: 0;
       width: 100%;
-      max-width: 400px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
+      max-width: 420px;
+      box-shadow: 0 25px 55px -12px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
     }
 
-    .login-logo {
-      width: 58px;
-      height: 58px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-      color: #1d4ed8;
+    .login-card-top {
+      background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%);
+      padding: 28px 24px 24px 24px;
+      text-align: center;
+      color: #ffffff;
+      position: relative;
+    }
+
+    .login-gov-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e0f2fe;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .login-emblem {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.7rem;
+      font-size: 1.85rem;
       margin-bottom: 12px;
+      box-shadow: 0 10px 20px rgba(9, 25, 47, 0.25);
+    }
+
+    .login-brand-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+
+    .login-brand-desc {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .login-card-body {
+      padding: 26px 26px 24px 26px;
+    }
+
+    .login-field-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #475569;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .login-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .login-input-icon {
+      position: absolute;
+      left: 14px;
+      color: #1d4ed8;
+      font-size: 1.05rem;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .login-select {
+      padding: 12px 14px 12px 42px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f294a;
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .login-select:focus {
+      background-color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .login-pin-input {
+      padding: 12px 44px 12px 42px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      color: #0f294a;
+      background-color: #f8fafc;
+      transition: all 0.2s ease;
+    }
+
+    .login-pin-input::placeholder {
+      letter-spacing: 0.25em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .login-pin-input:focus {
+      background-color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .btn-toggle-pin {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #64748b;
+      padding: 6px 8px;
+      cursor: pointer;
+      font-size: 1.05rem;
+    }
+
+    .btn-toggle-pin:hover {
+      color: #1d4ed8;
+    }
+
+    .btn-login-submit {
+      background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+      border: none;
+      color: #ffffff;
+      padding: 13px 20px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .btn-login-submit:hover {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -5px rgba(37, 99, 235, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-login-submit:active {
+      transform: translateY(0);
+    }
+
+    .login-card-footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #64748b;
     }
 
     .app-header {
@@ -72,8 +254,8 @@
       padding: 4px 10px;
       border-radius: 20px;
       font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.3px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -297,37 +479,64 @@
 <!-- ========================================== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
-    <div class="text-center mb-4">
-      <div class="login-logo"><i class="bi bi-shield-lock-fill"></i></div>
-      <h4 class="fw-bold text-dark mb-1">SIDUKUH V2</h4>
-      <p class="text-muted small mb-0">Kalurahan Gulurejo • Kapanewon Lendah</p>
+    <div class="login-card-top">
+      <div class="login-gov-pill">
+        <i class="bi bi-building-fill-check"></i> Pemerintah Kalurahan Gulurejo
+      </div>
+      <div>
+        <div class="login-emblem">
+          <i class="bi bi-person-vcard-fill"></i>
+        </div>
+      </div>
+      <h1 class="login-brand-title">SIDUKUH</h1>
+      <p class="login-brand-desc">Sistem Informasi Kependudukan &amp; Administrasi Padukuhan</p>
     </div>
 
-    <div class="mb-3">
-      <label class="form-label small fw-bold text-secondary">Pilih Wilayah / Akun</label>
-      <select id="loginPadukuhan" class="form-select fw-bold">
-        <option value="KRAGILAN">03. Pedukuhan Kragilan</option>
-        <option value="KLIPUH">01. Pedukuhan Klipuh</option>
-        <option value="BONOREJO">02. Pedukuhan Bonorejo</option>
-        <option value="SUMURMULING">04. Pedukuhan Sumurmuling</option>
-        <option value="GEGULU">05. Pedukuhan Gegulu</option>
-        <option value="SEMBUNGAN">06. Pedukuhan Sembungan</option>
-        <option value="WONOLOPO">07. Pedukuhan Wonolopo</option>
-        <option value="MENDIR0">08. Pedukuhan Mendiro</option>
-        <option value="PULO">09. Pedukuhan Pulo</option>
-        <option value="PENGKOL">10. Pedukuhan Pengkol</option>
-        <option value="KALURAHAN">🏛️ Admin Kalurahan Gulurejo (Semua)</option>
-      </select>
+    <div class="login-card-body">
+      <div class="mb-3">
+        <label for="loginPadukuhan" class="login-field-label">
+          <i class="bi bi-geo-alt-fill text-primary"></i> Wilayah Padukuhan / Akses
+        </label>
+        <div class="login-input-wrap">
+          <i class="bi bi-houses-fill login-input-icon"></i>
+          <select id="loginPadukuhan" class="form-select login-select">
+            <option value="KLIPUH">01. Pedukuhan Klipuh</option>
+            <option value="BONOREJO">02. Pedukuhan Bonorejo</option>
+            <option value="KRAGILAN" selected>03. Pedukuhan Kragilan</option>
+            <option value="SUMURMULING">04. Pedukuhan Sumurmuling</option>
+            <option value="GEGULU">05. Pedukuhan Gegulu</option>
+            <option value="SEMBUNGAN">06. Pedukuhan Sembungan</option>
+            <option value="WONOLOPO">07. Pedukuhan Wonolopo</option>
+            <option value="MENDIR0">08. Pedukuhan Mendiro</option>
+            <option value="PULO">09. Pedukuhan Pulo</option>
+            <option value="PENGKOL">10. Pedukuhan Pengkol</option>
+            <option value="KALURAHAN">🏛️ Admin Kalurahan Gulurejo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="loginPin" class="login-field-label">
+          <i class="bi bi-key-fill text-primary"></i> PIN Otorisasi (6 Digit)
+        </label>
+        <div class="login-input-wrap">
+          <i class="bi bi-shield-lock-fill login-input-icon"></i>
+          <input type="password" id="loginPin" inputmode="numeric" maxlength="6" class="form-control login-pin-input" placeholder="••••••" onkeyup="if(event.key==='Enter') prosesLogin()">
+          <button type="button" class="btn-toggle-pin" onclick="togglePinVisibility()" title="Tampilkan / Sembunyikan PIN">
+            <i class="bi bi-eye-fill" id="iconTogglePin"></i>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn btn-login-submit w-100 d-flex align-items-center justify-content-center gap-2" onclick="prosesLogin()">
+        <i class="bi bi-box-arrow-in-right fs-5"></i>
+        <span>Masuk ke Sistem</span>
+      </button>
     </div>
 
-    <div class="mb-4">
-      <label class="form-label small fw-bold text-secondary">Masukkan PIN Akses (6 Digit)</label>
-      <input type="password" id="loginPin" inputmode="numeric" maxlength="6" class="form-control form-control-lg text-center fw-bold tracking-widest" placeholder="••••••" onkeyup="if(event.key==='Enter') prosesLogin()">
+    <div class="login-card-footer">
+      <i class="bi bi-lock-fill text-success"></i> Kapanewon Lendah • Kabupaten Kulon Progo
     </div>
-
-    <button class="btn btn-primary w-100 py-2.5 fw-bold rounded-pill shadow-sm" onclick="prosesLogin()">
-      <i class="bi bi-box-arrow-in-right"></i> Masuk ke Aplikasi
-    </button>
   </div>
 </div>
 
@@ -339,7 +548,7 @@
     <div class="container" style="max-width: 960px;">
       <div class="d-flex justify-content-between align-items-start gap-2">
         <div>
-          <span class="brand-badge"><i class="bi bi-shield-check"></i> SIDUKUH V2</span>
+          <span class="brand-badge"><i class="bi bi-shield-check"></i> SIDUKUH</span>
           <h1 class="app-title" id="headerWilayah">Pedukuhan Kragilan</h1>
           <p class="app-subtitle">Kalurahan Gulurejo • Kapanewon Lendah</p>
         </div>
@@ -1030,6 +1239,20 @@
     "SEMBUNGAN", "WONOLOPO", "MENDIR0", "PULO", "PENGKOL"
   ];
 
+  function togglePinVisibility() {
+    const input = document.getElementById('loginPin');
+    const icon = document.getElementById('iconTogglePin');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('bi-eye-fill');
+      icon.classList.add('bi-eye-slash-fill');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('bi-eye-slash-fill');
+      icon.classList.add('bi-eye-fill');
+    }
+  }
+
   async function callBackend(payload) {
     const bodyData = Object.assign({}, payload);
     if (currentSession) {
@@ -1092,6 +1315,8 @@
         currentSession = Object.assign({ pin: pin }, res.sesi);
         localStorage.setItem("sidukuh_v2_session", JSON.stringify(currentSession));
         document.getElementById('loginPin').value = "";
+        document.getElementById('loginPin').type = "password";
+        document.getElementById('iconTogglePin').className = "bi bi-eye-fill";
         aktifkanTampilanUtama();
         loadData(true);
       } else {
@@ -1245,7 +1470,6 @@
   function onFotoDipilih(input, isPendatang) {
     if (!input.files || !input.files[0]) return;
 
-    // Reset input pasangan agar tidak bentrok antara kamera dan galeri
     if (isPendatang) {
       if (input.id === 'fotoKKPendatang') document.getElementById('fotoKKPendatangGaleri').value = "";
       else document.getElementById('fotoKKPendatang').value = "";
