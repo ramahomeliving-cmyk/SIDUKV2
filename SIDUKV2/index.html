@@ -1,9 +1,931 @@
+
+Gemini
+Percakapan baru
+Koleksi
+Gambar
+Dijadwalkan
+Sesuaikan
+
+Selengkapnya
+Notebook baru
+Prompt Lagu Reggae Emosional
+Mengatasi Website SIDUKV2
+Cara Update Paket
+Sistem Informasi Kalurahan Kulon Progo
+Perancangan Bot WhatsApp Kalurahan
+Mengatasi Nama Bot WA
+Pembuatan Server Kalurahan
+Mengatur Format Teks
+Mengenal Bot Telegram
+Cara Koneksi Printer Epson
+Aplikasi Padukuhan
+Pembuatan Aplikasi Presensi
+Solusi Kamera Selfie
+Permintaan Dokumen Word
+Pembuatan Soal Ujian
+Ubah Border Hitam
+Rincian FUP IndiHome
+Konsep Musik Slow Rock 70an
+Pengembangan Judul Video Shorts
+Saya punya channel yg sudah monetisasi youtube, saya sudah aktifkan semua fitur, tp saya upload vide
+Riset Musik Alan Walker Viral
+Pembuatan File Excel Rundown Acara
+Analisis Lagu Balada Pop-Rock
+Pengembangan Prompt Emotional Melodic EDM
+Sub-genre Turunan Musik Deep House
+Mengubah Rasio Foto Keith Richards
+Panduan Hapus dan Buat Channel YouTube Baru
+Sapaan dan Koreksi Identitas
+Skrip Presensi Telegram Pamong
+Perancangan Kinerja Kelurahan Google Forms
+Pembuatan Banner Ujian Gulurejo
+Teks Playlist Classic Country Folk
+Pembuatan Teks Judul Transparan
+Percakapan dengan Gemini
+kira kira kalau datanya makin banyak mampu tidak ya servernya, soalnya untuk jumlah jiwa aja keseluruhan Kalurahan Gulurejo kalau gak salah 8.000an jiwa
+
+Untuk skala 8.000 jiwa (sekitar 2.500–3.000 KK) di satu kalurahan, kombinasi Google Sheets + Google Apps Script sebenarnya masih sangat mampu menampung datanya, karena Google Sheets sendiri sanggup menampung hingga 10 juta sel (untuk 8.000 baris × 21 kolom baru sekitar 168.000 sel, atau kurang dari 2% kapasitas maksimalnya).
+
+Namun, yang perlu diantisipasi bukan kapasitas penyimpanan barisnya, melainkan kecepatan loading dan batas waktu eksekusi Google Apps Script (maksimal 6 menit per permintaan, dan sebaiknya di bawah 3–5 detik agar nyaman di HP):
+
+Beban Baca Data (getDashboardData): Saat ini setiap kali buka aplikasi atau klik Sync, backend membaca seluruh baris Data_Warga lalu mengirimkannya sekaligus ke HP pengguna. Untuk 1 padukuhan (sekitar 700–900 jiwa) masih terasa cepat (sekitar 1–2 detik). Tetapi saat Admin Kalurahan membuka filter "SEMUA" (8.000 baris sekaligus dikirim dalam satu JSON ke browser HP), proses muat dan render tabel HTML 8.000 baris di browser HP bisa terasa berat atau melambat (sekitar 4–8 detik).
+
+Batas Kuota Harian Apps Script: Akun Google gratis biasanya memiliki kuota sekitar 20.000 panggilan UrlFetch (untuk AI Gemini saat Scan KK) dan 90 menit total waktu eksekusi script per hari. Untuk pemakaian rutin 10 dukuh + admin kalurahan sehari-hari, kuota ini generally lebih dari cukup.
+
+Potensi Bentrok Saat Input Bersamaan (Concurrency): Jika 2–3 dukuh menekan tombol "Simpan" pada detik yang sama persis, penulisan baris ke Google Sheets bisa saling tumpang tindih kalau belum dikunci dengan LockService.
+
+Langkah Optimasi yang Bisa Dilakukan Nanti Jika Data Sudah Ribuan
+Kalau suatu saat jumlah data sudah mendekati ribuan dan mulai terasa agak lambat, arsitekturnya tidak perlu dibongkar total—cukup lakukan tiga penyempurnaan ringan ini:
+
+Paginasi Tabel Warga di Frontend: Di menu Warga, alih-alih menampilkan langsung 8.000 baris <tr> di layar HP, cukup tampilkan 50 atau 100 baris pertama (dan otomatis menyaring saat mengetik di kotak pencarian). Ini membuat browser HP tetap ringan meski data tembus puluhan ribu baris.
+
+Tambah LockService di Code.gs: Menambahkan kunci antrean (LockService.getScriptLock()) pada fungsi simpan data agar jika beberapa dukuh menyimpan data bersamaan saat kegiatan pendataan massal, data masuk satu per satu dengan aman tanpa ada yang tertimpa.
+
+Cache Dashboard dengan CacheService: Menyimpan hasil hitungan statistik beranda di memori sementara Apps Script selama beberapa menit sehingga saat membuka aplikasi tidak selalu membaca ulang seluruh sel dari awal.
+
+Untuk tahap awal pendataan per padukuhan hingga mencapai 8.000 jiwa se-Kalurahan Gulurejo, sistem yang sekarang sudah aman digunakan—nanti begitu data mulai ribuan dan terasa perlu dipercepat, kita tinggal pasang tiga optimasi di atas.
+
+kalau menanamkan aplikasi ini agat data agregat bisa muncul di web desa bisa tidak ya? aba database juga harus ditaruh ri server?
+
+Bisa banget, dan database tidak perlu dipindahkan ke server web desa. Database tetap aman di Google Sheets + Google Apps Script yang sekarang, sementara website resmi Kalurahan Gulurejo cukup menarik data agregatnya saja (angka rekap total penduduk, jumlah KK, laki-laki/perempuan, rekap per padukuhan, dan kelompok usia — tanpa NIK/nama pribadi warga agar privasi terlindungi).
+
+Ada dua cara paling praktis untuk menampilkannya di web desa:
+
+1. Lewat API Publik Khusus Statistik (Paling Rapi & Aman)
+Di file Code.gs Google Apps Script yang sudah ada, kita cukup menambahkan satu aksi publik baru (misalnya action: "getPublicStats") yang tidak membutuhkan PIN dan hanya mengembalikan angka rekapitulasi, bukan daftar NIK/nama warga.
+
+Di sisi Web Desa: Admin web desa tinggal menempelkan potongan kecil kode HTML + JavaScript (fetch ke GAS_API_URL) di halaman profil/infografis kependudukan web desa (baik itu WordPress, OpenSID, maupun web HTML biasa).
+
+Keunggulan: Tampilan grafik atau kartu angka otomatis menyatu dengan desain tema web desa, responsif di HP, dan datanya real-time begitu dukuh menginput warga baru.
+
+2. Lewat Embed Grafik Google Sheets (<iframe>)
+Kalau tidak ingin menyentuh kode JavaScript di web desa, kamu bisa membuat satu tab khusus bernama Infografis_Publik di Google Sheets SIDUKUH V2 yang berisi rumus COUNTIFS untuk rekap per padukuhan, jenis kelamin, dan kelompok usia, lalu membuat grafik (Chart) dari tabel tersebut.
+
+Di sisi Web Desa: Klik grafik di Google Sheets > titik tiga > Publikasikan diagram > salin kode <iframe ...>, lalu tempelkan di halaman web desa.
+
+Keunggulan: Tidak perlu coding sama sekali dan otomatis ter-update saat spreadsheet berubah.
+
+Hal Penting Soal Keamanan Data (UU PDP)
+Karena web desa bersifat terbuka untuk publik, pastikan integrasi ke web desa hanya mengirimkan angka agregat (jumlah jiwa, KK, gender, usia, rekap padukuhan/RT) dan tidak pernah membuka endpoint getDashboardData tanpa PIN, supaya data pribadi warga seperti NIK, nomor KK, dan tanggal lahir tetap terkunci hanya untuk dukuh dan admin kalurahan.
+
+Website resmi Kalurahan Gulurejo saat ini memakai platform apa (misalnya OpenSID, WordPress, atau web custom)? Nanti bisa langsung dibuatkan potongan kode siap tempelnya.
+
+OpenSID
+
+Di OpenSID, integrasinya sangat praktis tanpa perlu menyentuh database server hosting OpenSID sama sekali. Kamu bisa memunculkan data agregat SIDUKUH V2 langsung di halaman depan (sebagai Widget Statis) atau di menu Info Desa / Artikel Statis OpenSID.
+
+Alurnya terdiri dari dua langkah: menambahkan satu pintu khusus statistik publik di Google Apps Script (Code.gs), lalu menempelkan kode tampilannya di panel admin OpenSID.
+
+Langkah 1: Tambahkan Endpoint Statistik Publik di Code.gs
+Di dalam Code.gs (pada bagian doPost(e) atau doGet(e)), tambahkan blok if (data.action === "getPublicStats") sebelum pengecekan PIN, supaya web OpenSID bisa mengambil angka rekapitulasi secara otomatis tanpa membuka data NIK/nama warga:
+
+JavaScript
+// Taruh di dalam doPost(e) SEBELUM pengecekan PIN
+if (data.action === "getPublicStats") {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName("Data_Warga");
+  const rows = sheet.getDataRange().getValues();
+  
+  let totalJiwa = 0, laki = 0, perempuan = 0;
+  let kkSet = new Set();
+  let padukuhanMap = {
+    "KLIPUH": 0, "BONOREJO": 0, "KRAGILAN": 0, "SUMURMULING": 0, "GEGULU": 0,
+    "SEMBUNGAN": 0, "WONOLOPO": 0, "MENDIR0": 0, "PULO": 0, "PENGKOL": 0
+  };
+
+  for (let i = 1; i < rows.length; i++) {
+    const status = String(rows[i][19] || "").trim().toUpperCase(); // Kolom T: Status_Penduduk
+    if (status !== "AKTIF") continue;
+
+    totalJiwa++;
+    const pad = String(rows[i][1] || "").trim().toUpperCase();
+    const noKK = String(rows[i][2] || "").trim();
+    const jk = String(rows[i][5] || "").trim().toUpperCase();
+
+    if (noKK) kkSet.add(noKK);
+    if (jk === "LAKI-LAKI" || jk === "L") laki++;
+    else if (jk === "PEREMPUAN" || jk === "P") perempuan++;
+    if (padukuhanMap.hasOwnProperty(pad)) padukuhanMap[pad]++;
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "success",
+    totalJiwa: totalJiwa,
+    totalKK: kkSet.size,
+    laki: laki,
+    perempuan: perempuan,
+    perPadukuhan: padukuhanMap
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+(Setelah menambahkan kode di atas pada Code.gs, klik Terapkan > Kelola deployment > Edit (ikon pensil) > Versi baru > Terapkan agar URL Web App tetap sama.)
+
+Langkah 2: Tempel Kode Widget di Admin OpenSID
+Login ke halaman Admin OpenSID Kalurahan Gulurejo.
+
+Masuk ke menu Admin Web > Widget (untuk tampil di sidebar halaman depan) atau menu Admin Web > Artikel > Halaman Statis (jika ingin dibuat satu halaman penuh khusus Statistik SIDUKUH).
+
+Klik Tambah Widget (pilih jenis Statis) atau buka editor Artikel Statis, klik tombol <> (Source Code) pada editor teks, lalu tempelkan kode berikut:
+
+HTML
+<div id="sidukuh-widget" style="font-family: sans-serif; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+  <div style="font-weight: 700; font-size: 15px; color: #0f294a; border-bottom: 2px solid #1d4ed8; padding-bottom: 6px; margin-bottom: 12px;">
+    📊 Statistik Kependudukan (SIDUKUH)
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; text-align: center;">
+    <div style="background: #eff6ff; padding: 10px 6px; border-radius: 8px;">
+      <div style="font-size: 11px; color: #475569; font-weight: 600;">Penduduk Aktif</div>
+      <div id="sd-jiwa" style="font-size: 20px; font-weight: 800; color: #1d4ed8;">...</div>
+    </div>
+    <div style="background: #f0fdf4; padding: 10px 6px; border-radius: 8px;">
+      <div style="font-size: 11px; color: #475569; font-weight: 600;">Kepala Keluarga</div>
+      <div id="sd-kk" style="font-size: 20px; font-weight: 800; color: #15803d;">...</div>
+    </div>
+    <div style="background: #f0f9ff; padding: 8px 6px; border-radius: 8px;">
+      <div style="font-size: 11px; color: #475569;">Laki-Laki</div>
+      <div id="sd-laki" style="font-size: 16px; font-weight: 700; color: #0284c7;">...</div>
+    </div>
+    <div style="background: #fff1f2; padding: 8px 6px; border-radius: 8px;">
+      <div style="font-size: 11px; color: #475569;">Perempuan</div>
+      <div id="sd-perempuan" style="font-size: 16px; font-weight: 700; color: #be123c;">...</div>
+    </div>
+  </div>
+
+  <div style="font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px;">Sebaran per Padukuhan:</div>
+  <div id="sd-list-padukuhan" style="font-size: 12px; color: #334155;">Memuat data...</div>
+</div>
+
+<script>
+(function() {
+  const API_URL = "https://script.google.com/macros/s/AKfycby5YNAKBgtp-60NRu8Zys0SK4cWBV3XhE8idiu55xJq13LcBMKlBWpqPPwabdRSV3QI/exec";
+  const URUTAN = ["KLIPUH","BONOREJO","KRAGILAN","SUMURMULING","GEGULU","SEMBUNGAN","WONOLOPO","MENDIR0","PULO","PENGKOL"];
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "getPublicStats" })
+  })
+  .then(r => r.json())
+  .then(res => {
+    if (res.status !== "success") return;
+    document.getElementById("sd-jiwa").innerText = res.totalJiwa.toLocaleString("id-ID");
+    document.getElementById("sd-kk").innerText = res.totalKK.toLocaleString("id-ID");
+    document.getElementById("sd-laki").innerText = res.laki.toLocaleString("id-ID");
+    document.getElementById("sd-perempuan").innerText = res.perempuan.toLocaleString("id-ID");
+
+    let html = '<table style="width:100%; border-collapse:collapse;">';
+    URUTAN.forEach((p, idx) => {
+      const nama = p === "MENDIR0" ? "Mendiro" : p.charAt(0) + p.slice(1).toLowerCase();
+      const jml = (res.perPadukuhan[p] || 0).toLocaleString("id-ID");
+      html += `<tr style="border-bottom:1px solid #f1f5f9;">
+        <td style="padding:4px 2px;">${idx + 1}. ${nama}</td>
+        <td style="padding:4px 2px; text-align:right; font-weight:700; color:#0f294a;">${jml} Jiwa</td>
+      </tr>`;
+    });
+    html += "</table>";
+    document.getElementById("sd-list-padukuhan").innerHTML = html;
+  })
+  .catch(() => {
+    document.getElementById("sd-list-padukuhan").innerText = "Gagal memuat statistik.";
+  });
+})();
+</script>
+Catatan Tambahan untuk OpenSID
+Pada beberapa versi OpenSID, editor teks bawaan (TinyMCE) terkadang membersihkan tag <script> pada Artikel demi keamanan, sedangkan di menu Admin Web > Widget (Statis) atau file tema custom tag <script> biasanya diizinkan berjalan normal. Jika saat disimpan di Artikel tag <script> terhapus, cukup pasang lewat menu Widget Statis atau minta pengelola hosting OpenSID menaruhnya di blok tema halaman depan.
+
+Dengan cara ini, kamu juga tetap punya data kependudukan internal versi padukuhan yang real-time di Google Sheets tanpa mengganggu modul kependudukan bawaan OpenSID (yang biasanya terikat sinkronisasi data SIAK Dukcapil).
+
+Apakah kamu ingin melihat Code.gs utuh dengan tambahan getPublicStats tersebut supaya tinggal tempel?
+
+belum, saya baru nanya nanya, soalnya saya juga belum dikasih akses admin
+
+Sip, pas sekali langkahnya—mematangkan konsep dan kesiapan sistem dulu sebelum koordinasi lebih lanjut dengan pihak kalurahan atau pengelola web desa.
+
+Dengan sistem SIDUKUH V2 yang sekarang sudah berjalan mandiri, para dukuh dan kalurahan sudah bisa langsung menggunakannya untuk operasional harian maupun ekspor laporan Excel secara rapi, dan kapan pun nanti sudah diberi akses admin OpenSID, jalur integrasi statistik agregatnya sudah siap tinggal pasang.
+
+Kalau sewaktu-waktu nanti mau lanjut mematangkan fitur lain—seperti pendataan rumah/RTLH atau optimasi tambahan—tinggal kabari saja, bro.
+
+apakah saya juga bisa menanamkan API key, didalam website, agar kalau ada berita terbaru dikalurahan pamong tinggal upload 3 gambar dengan angel berbeda, dan memberikan keterangan sedikit tentang foto itu lalu AI membuatkan artikel dan memposting di website desa
+
+Sangat bisa, bro, dan konsepnya persis seperti mesin Scan KK berbasis AI yang sudah kamu bangun di SIDUKUH V2—bedanya kali ini inputnya berupa 3 foto kegiatan + catatan singkat, lalu AI (Gemini) menganalisis visual ketiga foto tersebut sekaligus merangkainya menjadi artikel berita resmi kalurahan lengkap dengan judul, isi berita gaya jurnalistik pemerintahan, dan caption foto.
+
+Namun, ada dua hal teknis penting yang perlu diperhatikan agar aman dan tidak menyalahi aturan keamanan sistem maupun OpenSID:
+
+1. Jangan Tanam API Key Langsung di Kode HTML/JavaScript Website
+Kalau API Key Gemini ditanam langsung di file HTML/JavaScript yang terbuka di browser, siapa pun yang membuka Inspect Element atau View Page Source di website bisa melihat dan mengambil API Key tersebut (sehingga kuotamu bisa habis dipakai orang lain).
+
+Solusinya: Gunakan pola arsitektur yang sama dengan SIDUKUH V2. Simpan API Key Gemini di dalam Google Apps Script (Code.gs) sebagai backend perantara. Jadi alurnya:
+Form Web Pamong → Kirim 3 Foto + Keterangan ke Google Apps Script → Apps Script memanggil Gemini API (pakai API Key yang tersembunyi aman) → Hasil Artikel Dikembalikan.
+
+2. Cara Memposting ke Website Desa (OpenSID)
+Untuk tahap memposting artikelnya ke website OpenSID, ada dua pilihan tergantung kebijakan akses server yang nanti kamu dapatkan:
+
+Opsi A: Semi-Otomatis (Paling Aman & Tidak Mengubah Inti OpenSID)
+Pamong membuka halaman web khusus pembuat berita (bisa ditanam di halaman tertutup/widget khusus atau aplikasi web tersendiri), unggah 3 foto kegiatan (misal: tampak keseluruhan, sambutan/aksi utama, dan peserta), lalu ketik poin singkat (contoh: "Musyawarah Kalurahan penyusunan RKPDes di Pendopo Gulurejo, dihadiri Lurah, BPKal, dan 10 Dukuh").
+
+AI langsung menyusun Judul Berita, Teras Berita (Lead), Isi Artikel 3–4 paragraf, dan 3 Foto terkompres siap unggah.
+
+Pamong tinggal klik tombol Salin Artikel lalu tempel ke menu Admin Web > Artikel > Tambah Artikel di OpenSID dan unggah 3 fotonya. Biasanya cara ini memakan waktu kurang dari 1 menit dan bebas risiko error database OpenSID.
+
+Opsi B: Otomatis Langsung Masuk Draft/Terbit di OpenSID (Butuh Akses Server/API)
+OpenSID memiliki mekanisme API atau bisa ditambahkan custom module/endpoint PHP di server hosting OpenSID. Jika nanti pengelola hosting OpenSID mengizinkan integrasi API atau plugin tambahan:
+
+Google Apps Script tidak hanya menyusun teks artikel dari 3 foto tadi, tetapi juga langsung mengirim perintah POST ke endpoint OpenSID untuk menyimpan artikel baru (sebaiknya masuk status Draft / Belum Terbit dulu agar admin web tetap bisa meninjau sekali sebelum tayang ke publik).
+
+Keunggulan Pakai 3 Foto dengan Sudut Berbeda untuk AI
+Karena Gemini bersifat multimodal (bisa membaca gambar sekaligus teks), mengirim 3 foto sekaligus membuat AI bisa menangkap detail nyata di lapangan—misalnya suasana lokasi (di pendopo atau di lokasi kerja bakti), spanduk acara yang terbaca di latar belakang, hingga antusiasme warga—sehingga berita yang dihasilkan terasa hidup, akurat, dan tidak kaku seperti template.
+
+Kalau nanti akses admin OpenSID sudah di tangan dan siap digarap, kita bisa langsung buatkan modul pembuat berita AI ini agar terintegrasi rapi dengan ekosistem digital Kalurahan Gulurejo.
+
+bro, kita kembali ke SIDUKUH
+
+Siap, bro! Kita lanjut lagi di SIDUKUH V2.
+
+Mau lanjut mengembangkan bagian yang mana sekarang? Misalnya mulai bangun modul foto rumah & koordinat GPS per KK / RTLH, merapikan optimasi paginasi & LockService untuk ribuan data warga, atau ada kendala/kebutuhan baru dari uji coba di lapangan?
+
+ini ada bug bro, saat ini saya berada di kontrol admin, saat saya piluh mutasi dan mau saya eksport, tapi semua masih ada, jangan jangan di masing masing dukuh juga masih ada?
+
+Memang benar, bro—di kode yang sekarang, dropdown #filterJenisMutasiEkspor (Pindah Keluar Saja, Kelahiran Saja, dll.) baru dipanggil saat tombol Ekspor Excel diklik (eksporExcelMutasi()), belum punya event onchange untuk ikut menyaring tampilan tabel Buku Catatan Mutasi (LAMPID) di layar. Karena itu saat dipilih "Pindah Keluar Saja", baris nomor 1 (KELAHIRAN) masih ikut tampil di tabel HP baik di akun Admin Kalurahan maupun di akun masing-masing dukuh.   
+image_f49005.png
+
+Solusinya cukup pasang fungsi filterTabelMutasi() dan hubungkan ke onchange="filterTabelMutasi()" pada dropdown tersebut supaya:
+
+Tabel di layar langsung menyaring dan hanya menampilkan kategori mutasi yang dipilih (sekaligus merapikan nomor urut 1, 2, 3... sesuai hasil filter).
+
+Saat tombol Ekspor Excel ditekan, isi file Excel otomatis sama persis dengan apa yang sedang tampil di tabel.
+
+Berikut bagian kode yang diperbarui di index.html:
+
+1. Tambahkan onchange="filterTabelMutasi()" pada <select id="filterJenisMutasiEkspor">:
+
+HTML
+            <select id="filterJenisMutasiEkspor" class="form-select form-select-sm" style="width:auto;" onchange="filterTabelMutasi()">
+              <option value="SEMUA">Semua Mutasi</option>
+              <option value="KELAHIRAN">Kelahiran Saja</option>
+              <option value="KEMATIAN">Kematian Saja</option>
+              <option value="PINDAH KELUAR">Pindah Keluar Saja</option>
+              <option value="PENDUDUK MASUK">Penduduk Masuk Saja</option>
+            </select>
+2. Ganti bagian render tbodyMutasi di dalam loadData() menjadi pemanggilan fungsi filterTabelMutasi():
+
+JavaScript
+      filterTabelMutasi();
+3. Tambahkan fungsi filterTabelMutasi() di bagian <script>:
+
+JavaScript
+  function filterTabelMutasi() {
+    const pilihJenis = document.getElementById('filterJenisMutasiEkspor').value;
+    const targetJenis = (pilihJenis === "KEMATIAN") ? "MENINGGAL" : pilihJenis;
+    const tbodyM = document.getElementById('tbodyMutasi');
+    tbodyM.innerHTML = "";
+
+    const filtered = globalMutasi.filter(m => targetJenis === "SEMUA" || m.jenis === targetJenis);
+    if (filtered.length === 0) {
+      tbodyM.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-3">Belum ada data mutasi untuk kategori ini.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach((m, idx) => {
+      let badge = "bg-secondary";
+      if (m.jenis === "KELAHIRAN") badge = "bg-primary";
+      if (m.jenis === "PENDUDUK MASUK") badge = "bg-success";
+      if (m.jenis === "MENINGGAL") badge = "bg-dark";
+      if (m.jenis === "PINDAH KELUAR") badge = "bg-warning text-dark";
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-center">${idx + 1}</td>
+        <td><span class="badge bg-light text-dark border">${m.padukuhan === 'MENDIR0' ? 'MENDIRO' : m.padukuhan}</span></td>
+        <td class="text-nowrap">${m.tgl}</td>
+        <td><span class="badge ${badge}">${m.jenis}</span></td>
+        <td class="fw-bold text-nowrap">${m.nama}</td>
+        <td>${m.nik}</td>
+        <td>${m.alamat}</td>
+        <td>${m.ket}</td>
+      `;
+      tbodyM.appendChild(tr);
+    });
+  }
+Kalau mau langsung saya buatkan file index.html utuhnya dengan perbaikan ini supaya tinggal copy-paste ke GitHub, kabari saja bro!
+
+buat file utuhnya bro
+
+File HTML utuh (index.html) siap digunakan
+
+Ikon HTML
+index
+ HTML 
+File index.html tersebut sudah memuat perbaikan filter otomatis pada tabel Buku Catatan Mutasi (LAMPID) (sehingga saat memilih kategori seperti Pindah Keluar Saja, tampilan tabel di layar maupun hasil ekspor Excel sama-sama tersaring rapi), berikut seluruh fitur sebelumnya (kamera langsung + galeri, rincian L: • P: di kartu Rekap RT, serta pindah keluar perorangan maupun 1 KK penuh). Tinggal unggah atau salin isinya ke index.html di GitHub lalu Commit changes.
+
+oke bro, sekarang saya ingin menyesuaiakn tampilan login agar lebih profesional bro, DAN GAK USAH MENGGUNAKAN V2 DALAM TULISAN, TETAP SIDUKUH SAJA
+
+Your HTML file (index.html) is ready
+
+Ikon HTML
+index
+ HTML 
+Tampilan halaman login dan identitas di dalam aplikasi sudah diperbarui menjadi SIDUKUH tanpa embel-embel V2, dengan desain kartu pemerintahan yang lebih tegas:
+
+Header Kartu Biru Navy Resmi: Dilengkapi lencana Pemerintah Kalurahan Gulurejo, ikon identitas kependudukan, judul SIDUKUH, serta subjudul Sistem Informasi Kependudukan & Administrasi Padukuhan.
+
+Input dengan Ikon & Tombol Intip PIN: Kolom pilihan wilayah (diurutkan 01–10 dari barat ke timur + Admin Kalurahan) dan kolom PIN 6 digit dilengkapi ikon penunjuk serta tombol mata untuk menampilkan/menyembunyikan PIN saat diketik di HP.
+
+Footer Wilayah: Penanda resmi Kapanewon Lendah • Kabupaten Kulon Progo di bagian bawah kartu login, sekaligus memperbarui judul tab browser dan badge header utama menjadi SIDUKUH.
+
+Tinggal unggah atau salin isi file index.html ini ke repositori GitHub dan klik Commit changes.
+
+bro, yang benar itu Padukuhan bukan Pedukuhan Bro
+
+Your HTML file (index.html) is ready
+
+Ikon HTML
+index
+ HTML 
+Siap bro, seluruh tulisan Pedukuhan sudah dikoreksi menjadi Padukuhan (baik di dropdown pilihan wilayah halaman login, judul header utama, maupun otomatis mengonversi label dari server saat login berhasil).
+
+Silakan langsung salin atau timpa file index.html di GitHub lalu commit.
+
+bro, ini suruh mengubah untuk nama aplikasinya SIDUK Sistem informasi Kependudukan, dan saya mau membuat lagi menu login untuk Kamituwa atau kalau dulu bagian kemakmuran, kira kira menrutmu menu apa saja yang harus ada di Kamituwa?
+
+Untuk perubahan nama aplikasi ke SIDUK (Sistem Informasi Kependudukan) dan penambahan Akses Login Kamituwa (urusan kemakmuran/kesejahteraan rakyat & sosial budaya di Kalurahan DIY), sistem ini sangat pas karena tugas Kamituwa bersinggungan langsung dengan data demografi warga yang sudah dikumpulkan oleh para Dukuh.   
+index.html
+
+1. Rekomendasi Menu Khusus Login Kamituwa
+Karena Kamituwa membidangi kesejahteraan rakyat, sosial, kesehatan, pendidikan, keagamaan, dan kebudayaan, sebaiknya akun Kamituwa tidak perlu dibebani input mutasi harian (itu tugas Dukuh), melainkan fokus pada analitik, pemetaan sasaran program, dan verifikasi data.
+
+Berikut menu yang paling relevan untuk dipasang di dashboard Kamituwa:
+
+Dashboard Demografi & Kerentanan (Read-Only 10 Padukuhan)
+
+Filter Kelompok Usia Spesifik: Bukan cuma Balita/Anak/Produktif/Lansia umum, tapi dipecah sesuai sasaran program:
+
+Baduta / Balita (0–5 tahun): Untuk sasaran Posyandu & pencegahan stunting.
+
+Usia Sekolah (7–18 tahun): Untuk pemetaan anak putus sekolah atau calon penerima PIP/beasiswa.
+
+Lansia (60+ tahun) & Lansia Sebatang Kara: Filter otomatis warga usia >60 tahun yang berstatus "Kepala Keluarga" dengan jumlah anggota keluarga = 1 jiwa (sangat berguna untuk penyaluran PKH Lansia / permakanan).
+
+Filter Status Kepala Keluarga Perempuan (PEKKA): Memfilter KK yang kepala keluarganya berjenis kelamin Perempuan dan berstatus Cerai Mati/Cerai Hidup (sering jadi prioritas bansos/pemberdayaan).
+
+Modul Bantuan Sosial & Kesejahteraan (DTKS / P3KE / BLT)
+
+Menu pencatatan & penandaan (tagging) warga penerima manfaat per NIK/No. KK (misal: PKH, BPNT, BLT Dana Desa, PBI-JK/BPJS Gratis, RTLH).
+
+Deteksi Otomatis Mutasi Penerima Bansos: Jika Dukuh mencatat seorang warga Meninggal Dunia atau Pindah Keluar di menu Mutasi, sistem langsung memberi peringatan ke Kamituwa bahwa penerima bansos tersebut harus segera dicoret/diganti (musyawarah kalurahan).   
+index.html
+
+Data Kelembagaan Sosial, Keagamaan & Kebudayaan
+
+Data Tempat Ibadah & Takmir / Rohaniawan: Pendataan Masjid, Mushola, Gereja, beserta daftar Modin/Kaum/Marbot untuk keperluan insentif keagamaan.
+
+Data Kelompok Seni, Budaya & Olahraga: Inventarisasi sanggar seni, kelompok karawitan, jathilan, karang taruna, dan kader Posyandu per Padukuhan (mendukung dana keistimewaan/Danais di DIY).
+
+Layanan Rekomendasi & Surat Keterangan Kesejahteraan
+
+Rekap dan arsip surat yang masuk ranah Kamituwa, seperti Surat Keterangan Tidak Mampu (SKTM), rekomendasi keringanan biaya rumah sakit/sekolah, serta laporan kejadian bencana sosial/kematian warga (untuk santunan duka jika ada).
+
+Ekspor Laporan Terpilah (Excel)
+
+Tombol ekspor cepat per kategori (misal: Download Data Lansia se-Kalurahan, Download Data Balita per Padukuhan, Download Data Penerima Bansos) agar siap pakai saat rapat koordinasi dengan Kapanewon atau Dinas Sosial.
+
+
+index.html
+2. Pembaruan File index.html (Ubah ke SIDUK & Tambah Opsi Login Kamituwa)
+Jika ingin langsung meng-update tampilan depan (index.html) agar namanya berubah menjadi SIDUK - Sistem Informasi Kependudukan dan dropdown login-nya sudah menyediakan opsi Kamituwa, kamu bisa mulai dengan kode pembaruan yang sudah disesuaikan pada bagian judul, header, maupun dropdown login berikut:
+
+(Catatan: Untuk memunculkan fitur khusus Kamituwa seperti filter Bansos/PEKKA, kode di Code.gs Google Apps Script juga perlu ditambahkan role KAMITUWA beserta PIN-nya, mirip seperti role KALURAHAN yang sudah ada).
+
+Mau langsung dibuatkan skrip lengkap (index.html + tambahan fungsi di Code.gs) yang sudah memasukkan menu khusus Kamituwa ini, atau fokus mengubah nama menjadi SIDUK dan struktur login-nya dulu?
+
+tapi sesuaikan untuk kebutuhan kamituwa di kabupaten kulon progo bro
+
+Untuk tugas pokok dan fungsi Kamituwa sesuai tata kelola kalurahan di Kabupaten Kulon Progo (berdasarkan Perbup/Perda Kelembagaan Kalurahan di Kulon Progo & DIY), Kamituwa bukan sekadar mengurus bansos umum, tapi menjadi ujung tombak kalurahan untuk urusan sosial budaya, kesejahteraan rakyat, ketahanan keluarga, hingga pelestarian nilai keistimewaan/adat di tingkat kalurahan dan padukuhan.
+
+Berikut struktur menu SIDUK (Sistem Informasi Kependudukan) khusus untuk login Kamituwa Kabupaten Kulon Progo yang paling pas dan fungsional:
+
+1. Rekap Kesejahteraan & Kerentanan Sosial (Berbasis Data Warga Aktif)
+Menu ini otomatis menarik data dari database 10 Padukuhan untuk keperluan rapat koordinasi dengan Dinsos P3AP2KB Kulon Progo maupun Kapanewon Lendah:
+
+Pemetaan DTSEN / Kemiskinan Ekstrem & Bansos: Penandaan (tagging) KK/NIK penerima PKH, BPNT, BLT Dana Desa, PBI-JK (KIS), serta RTLH (Rumah Tidak Layak Huni).
+
+Alert Mutasi Penerima Bantuan: Notifikasi otomatis jika ada penerima bansos/KIS yang baru saja dilaporkan Meninggal Dunia atau Pindah Keluar oleh Dukuh, sehingga Kamituwa bisa langsung memproses pemutakhiran data di aplikasi SIKS-NG atau musyawarah kalurahan.
+
+Filter Sasaran Rentan Otomatis:
+
+Balita & Baduta (0–59 bulan): Sinkronisasi sasaran Posyandu ILP (Integrasi Layanan Primer) & pencegahan stunting.
+
+Lansia (60+ tahun) & Lansia Tunggal: Filter warga usia ≥ 60 tahun yang tinggal sendirian dalam 1 KK.
+
+Kepala Keluarga Perempuan (PEKKA) & Disabilitas: Filter otomatis berdasarkan jenis kelamin Kepala Keluarga & status pekerjaan/kondisi.
+
+2. Kelembagaan Sosial, Adat & Kebudayaan (Khas Kulon Progo / DIY)
+Kamituwa di Kulon Progo rutin mengelola laporan lembaga kemasyarakatan dan kegiatan kebudayaan (termasuk yang terkait BKK Danais / Rintisan Kalurahan Budaya):
+
+Data Kelompok Seni, Budaya & Olahraga: Pendataan sanggar seni, kelompok karawitan, jatilan, gejog lesung, ketoprak, hingga klub olahraga per padukuhan (nama kelompok, ketua, jumlah anggota, nomor register).
+
+Data Lembaga Kemasyarakatan & Kader: Rekap pengurus PKK Kalurahan/Padukuhan, Karang Taruna, Kader Posyandu, BKB/BKR/BKL, serta KPM (Kader Pembangunan Manusia).
+
+Data Keagamaan & Rohaniawan: Inventarisasi Masjid, Mushola, Gereja, dan daftar Kaum/Modin/Marbot/Guru Ngaji untuk pendataan insentif keagamaan kalurahan.
+
+3. Pelayanan Rekomendasi & Surat Keterangan Kesejahteraan
+Agenda khusus administrasi yang diparaf/diproses Kamituwa sebelum ditandatangani Lurah atau Carik:
+
+Register Surat Keterangan Tidak Mampu (SKTM): Untuk keringanan biaya pendidikan (PIP/beasiswa) dan layanan kesehatan.
+
+Register Rekomendasi BPJS PBI / Jaminan Kesehatan: Pencatatan pengajuan reaktivasi KIS/BPJS warga kurang mampu yang sedang rawat inap.
+
+Laporan Bencana Sosial & Santunan Duka: Rekap warga meninggal dunia (ditarik langsung dari tab Mutasi Kematian para Dukuh) untuk penerbitan akta kematian kolektif maupun santunan duka kalurahan.
+
+4. Rekapitulasi & Ekspor Laporan (Format Siap Lapor)
+Filter Wilayah 10 Padukuhan (Klipuh s.d. Pengkol): Melihat perbandingan sebaran lansia, balita, maupun penerima bantuan antar-padukuhan.
+
+Ekspor Excel Terpilah: Satu klik unduh Excel untuk Rekap Sasaran Posyandu per Padukuhan, Daftar Lansia & PEKKA, Data Lembaga Seni Budaya, dan Log Mutasi Kematian Bulanan.
+
+Kalau konsep menu Kamituwa khusus Kulon Progo ini sudah cocok, mau langsung saya buatkan pembaruan lengkap index.html dan Code.gs-nya supaya nama aplikasi resmi berubah menjadi SIDUK (Sistem Informasi Kependudukan) dan login Kamituwa langsung aktif beserta tab sheet pendukungnya?
+
+oke, coba buatkan bro, tampilan profesional ya, tapi tetap mudah dalam penggunaan
+
+Your HTML file (index.html) is ready
+
+Ikon HTML
+index
+ HTML 
+Tampilan depan (index.html) sudah resmi diubah menjadi SIDUK (Sistem Informasi Kependudukan) dan dilengkapi akses khusus Kamituwa (Kesra & Sosial Budaya) yang disesuaikan dengan kebutuhan kalurahan di Kabupaten Kulon Progo.
+
+Fitur Utama yang Ditambahkan di index.html
+Branding & Login Multi-Role: Nama aplikasi berubah menjadi SIDUK, dengan dropdown login baru untuk Kamituwa (tema hijau emerald yang bersih agar mudah dibedakan dari login Dukuh/Admin).
+
+Menu Khusus Kamituwa (Navigasi Bawah 4 Tab):
+
+Kesra & Bansos: Statistik otomatis Balita, Lansia, Lansia Tunggal (1 KK hanya 1 jiwa usia ≥ 60 tahun), dan PEKKA (Kepala Keluarga Perempuan). Dilengkapi peringatan otomatis jika ada penerima bansos aktif yang dilaporkan Meninggal/Pindah oleh Dukuh, serta form penandaan penerima PKH, BPNT, BLT DD, PBI-JK/KIS, RTLH.
+
+Sosial Budaya: Direktori lembaga kemasyarakatan & kebudayaan khas Kulon Progo (Kelompok Seni & Budaya/Danais, Tempat Ibadah & Kaum/Modin/Marbot, Posyandu ILP/KPM, PKK/BKB/BKR/BKL, Karang Taruna).
+
+Rekomendasi: Register pelayanan SKTM Pendidikan (PIP), SKTM Kesehatan/RS, Reaktivasi KIS/PBI, Santunan Duka, plus tarikan otomatis Log Kematian Warga dari laporan 10 Dukuh.
+
+Data Warga: Akses baca data penduduk lintas 10 Padukuhan dengan filter wilayah dan ekspor Excel.
+
+Kode Tambahan untuk Backend (Code.gs di Google Apps Script)
+Agar tombol simpan dan muat data pada menu Kamituwa terhubung penuh ke Google Sheets, tambahkan konfigurasi PIN Kamituwa serta 3 fungsi berikut ke dalam file Code.gs milikmu:
+
+Pada daftar PIN/Akses di Code.gs, tambahkan entri untuk KAMITUWA (misalnya PIN 123456 — silakan ganti sesuai keinginan):
+
+JavaScript
+KAMITUWA: { pin: "123456", label: "Kamituwa Kalurahan Gulurejo", kode: "KMT", isAdmin: true, isKamituwa: true }
+Di dalam fungsi getDashboardData(filterPadukuhan), pastikan ikut mengembalikan 3 array tab baru (bansosKamituwa, sosbudKamituwa, dan layananKamituwa):
+
+JavaScript
+// Tambahkan di bagian return getDashboardData:
+bansosKamituwa: getRowsAsObjects_(ss, "Kamituwa_Bansos", ["padukuhan","no_kk","nik","nama","program","status_bansos","keterangan"], filterPadukuhan),
+sosbudKamituwa: getRowsAsObjects_(ss, "Kamituwa_Sosbud", ["padukuhan","kategori","nama_lembaga","ketua","jumlah_anggota","keterangan"], filterPadukuhan),
+layananKamituwa: getRowsAsObjects_(ss, "Kamituwa_Layanan", ["tanggal","padukuhan","jenis_layanan","nama_pemohon","nik","keterangan"], filterPadukuhan)
+Tambahkan 3 handler aksi baru di doPost(e) agar form di halaman Kamituwa otomatis membuat tab sheet jika belum ada dan menyimpan datanya:
+
+JavaScript
+function handleSimpanKamituwa_(ss, sheetName, headers, rowValues) {
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold").setBackground("#064e3b").setFontColor("#ffffff");
+  }
+  sheet.appendRow(rowValues);
+  return { status: "success", message: "Data berhasil disimpan ke " + sheetName + "!" };
+}
+
+// Panggil di switch/if action dalam doPost(e):
+if (action === "simpanBansosKamituwa") {
+  const p = data.payload;
+  return jsonResponse_(handleSimpanKamituwa_(ss, "Kamituwa_Bansos",
+    ["Padukuhan", "No_KK", "NIK", "Nama", "Program", "Status", "Keterangan"],
+    [p.padukuhan, "'" + p.no_kk, "'" + p.nik, p.nama, p.program, p.status_bansos, p.keterangan]
+  ));
+}
+if (action === "simpanSosbudKamituwa") {
+  const p = data.payload;
+  return jsonResponse_(handleSimpanKamituwa_(ss, "Kamituwa_Sosbud",
+    ["Padukuhan", "Kategori", "Nama_Lembaga", "Ketua", "Jumlah_Anggota", "Keterangan"],
+    [p.padukuhan, p.kategori, p.nama_lembaga, p.ketua, p.jumlah_anggota, p.keterangan]
+  ));
+}
+if (action === "simpanLayananKamituwa") {
+  const p = data.payload;
+  return jsonResponse_(handleSimpanKamituwa_(ss, "Kamituwa_Layanan",
+    ["Tanggal", "Padukuhan", "Jenis_Layanan", "Nama_Pemohon", "NIK", "Keterangan"],
+    [p.tanggal, p.padukuhan, p.jenis_layanan, p.nama_pemohon, "'" + p.nik, p.keterangan]
+  ));
+}
+Kalau mau sekalian saya gabungkan utuh ke dalam file Code.gs-mu supaya tinggal copy-paste tanpa perlu nyambung-nyambung manual, kirim saja isi Code.gs yang terakhir dipakai.
+
+ya, buatkan file gs nya agar tinggal kopy paste
+
+Berikut file Code.gs lengkap yang sudah selaras dengan index.html terbaru untuk SIDUK (Sistem Informasi Kependudukan) beserta modul Kamituwa (Kulon Progo). Tinggal salin dan tempel seluruh kode di bawah ini ke editor Google Apps Script (Code.gs), lalu Deploy > Manage deployments > Edit (ikon pensil) > Version: New version > Deploy.
+
+JavaScript
+// =========================================================================
+// SIDUK - SISTEM INFORMASI KEPENDUDUKAN & KESEJAHTERAAN RAKYAT
+// Kalurahan Gulurejo, Kapanewon Lendah, Kabupaten Kulon Progo
+// Backend Google Apps Script (Code.gs) - Mendukung 10 Padukuhan, Kamituwa & Admin
+// =========================================================================
+
+// KONFIGURASI PIN AKSES & HAK WILAYAH (Silakan ubah PIN 6 digit sesuai kebutuhan)
+const CONFIG_AKSES = {
+  KLIPUH:      { pin: "111111", label: "Padukuhan Klipuh",      kode: "KLP", isAdmin: false, isKamituwa: false },
+  BONOREJO:    { pin: "222222", label: "Padukuhan Bonorejo",    kode: "BNR", isAdmin: false, isKamituwa: false },
+  KRAGILAN:    { pin: "333333", label: "Padukuhan Kragilan",    kode: "KRG", isAdmin: false, isKamituwa: false },
+  SUMURMULING: { pin: "444444", label: "Padukuhan Sumurmuling", kode: "SMR", isAdmin: false, isKamituwa: false },
+  GEGULU:      { pin: "555555", label: "Padukuhan Gegulu",      kode: "GGL", isAdmin: false, isKamituwa: false },
+  SEMBUNGAN:   { pin: "666666", label: "Padukuhan Sembungan",   kode: "SMB", isAdmin: false, isKamituwa: false },
+  WONOLOPO:    { pin: "777777", label: "Padukuhan Wonolopo",    kode: "WNL", isAdmin: false, isKamituwa: false },
+  MENDIR0:     { pin: "888888", label: "Padukuhan Mendiro",     kode: "MDR", isAdmin: false, isKamituwa: false },
+  PULO:        { pin: "999999", label: "Padukuhan Pulo",        kode: "PUL", isAdmin: false, isKamituwa: false },
+  PENGKOL:     { pin: "101010", label: "Padukuhan Pengkol",     kode: "PGK", isAdmin: false, isKamituwa: false },
+  KAMITUWA:    { pin: "123456", label: "Kamituwa Kalurahan Gulurejo", kode: "KMT", isAdmin: true,  isKamituwa: true  },
+  KALURAHAN:   { pin: "987654", label: "Admin Kalurahan Gulurejo",    kode: "KLR", isAdmin: true,  isKamituwa: false }
+};
+
+const URUTAN_PADUKUHAN = [
+  "KLIPUH", "BONOREJO", "KRAGILAN", "SUMURMULING", "GEGULU",
+  "SEMBUNGAN", "WONOLOPO", "MENDIR0", "PULO", "PENGKOL"
+];
+
+// NAMA SHEET DI GOOGLE SPREADSHEET
+const SHEET_WARGA        = "Data_Warga";
+const SHEET_MUTASI       = "Buku_Mutasi";
+const SHEET_SURAT_KELUAR = "Surat_Keluar";
+const SHEET_SURAT_MASUK  = "Surat_Masuk";
+const SHEET_KM_BANSOS    = "Kamituwa_Bansos";
+const SHEET_KM_SOSBUD    = "Kamituwa_Sosbud";
+const SHEET_KM_LAYANAN   = "Kamituwa_Layanan";
+
+// =========================================================================
+// ENTRY POINT WEB APP (GET & POST)
+// =========================================================================
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile("index")
+    .setTitle("SIDUK - Sistem Informasi Kependudukan")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  try {
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
+    const data = JSON.parse(raw);
+    const action = data.action || "";
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // 1. PROSES LOGIN
+    if (action === "login") {
+      const padukuhan = String(data.padukuhan || "").toUpperCase().trim();
+      const pin = String(data.pin || "").trim();
+      const cfg = CONFIG_AKSES[padukuhan];
+
+      if (!cfg) {
+        return jsonResponse_({ status: "error", message: "Wilayah atau jabatan tidak dikenali." });
+      }
+      if (cfg.pin !== pin) {
+        return jsonResponse_({ status: "error", message: "PIN Otorisasi salah! Silakan periksa kembali." });
+      }
+
+      return jsonResponse_({
+        status: "success",
+        sesi: {
+          padukuhan: padukuhan,
+          label: cfg.label,
+          kode: cfg.kode,
+          isAdmin: cfg.isAdmin,
+          isKamituwa: cfg.isKamituwa
+        }
+      });
+    }
+
+    // 2. VALIDASI OTORISASI UNTUK SEMUA AKSI LAINNYA
+    const sesiUser = validasiSesi_(data.padukuhan, data.pin);
+    if (!sesiUser) {
+      return jsonResponse_({ status: "auth_error", message: "Sesi habis atau PIN tidak valid. Silakan login ulang." });
+    }
+
+    // 3. ROUTING AKSI
+    if (action === "getDashboardData") {
+      const filterWilayah = sesiUser.isAdmin
+        ? String(data.filterPadukuhan || "SEMUA").toUpperCase().trim()
+        : sesiUser.padukuhan;
+      return jsonResponse_(getDashboardData_(ss, filterWilayah));
+    }
+
+    if (action === "prosesScanKK") {
+      return jsonResponse_(prosesScanKKWithGemini_(data.base64Image, data.mimeType));
+    }
+
+    if (action === "simpanDataKK") {
+      return jsonResponse_(simpanDataKK_(ss, sesiUser, data.dataKK));
+    }
+
+    if (action === "prosesMutasiWarga") {
+      return jsonResponse_(prosesMutasiWarga_(ss, sesiUser, data.payload));
+    }
+
+    if (action === "simpanSuratKeluar") {
+      return jsonResponse_(simpanSuratKeluar_(ss, sesiUser, data.payload));
+    }
+
+    if (action === "simpanSuratMasuk") {
+      return jsonResponse_(simpanSuratMasuk_(ss, sesiUser, data.payload));
+    }
+
+    // AKSI KHUSUS KAMITUWA (KULON PROGO)
+    if (action === "simpanBansosKamituwa") {
+      return jsonResponse_(simpanBansosKamituwa_(ss, data.payload));
+    }
+
+    if (action === "simpanSosbudKamituwa") {
+      return jsonResponse_(simpanSosbudKamituwa_(ss, data.payload));
+    }
+
+    if (action === "simpanLayananKamituwa") {
+      return jsonResponse_(simpanLayananKamituwa_(ss, data.payload));
+    }
+
+    return jsonResponse_({ status: "error", message: "Aksi tidak dikenal: " + action });
+  } catch (err) {
+    return jsonResponse_({ status: "error", message: "Server Error: " + err.message });
+  }
+}
+
+function validasiSesi_(padukuhan, pin) {
+  const key = String(padukuhan || "").toUpperCase().trim();
+  const cfg = CONFIG_AKSES[key];
+  if (!cfg || cfg.pin !== String(pin || "").trim()) return null;
+  return Object.assign({ padukuhan: key }, cfg);
+}
+
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// =========================================================================
+// HELPER INISIALISASI SHEET OTOMATIS
+// =========================================================================
+function getOrCreateSheet_(ss, name, headers, headerColor) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    const hdrRange = sheet.getRange(1, 1, 1, headers.length);
+    hdrRange.setFontWeight("bold")
+            .setBackground(headerColor || "#0f294a")
+            .setFontColor("#ffffff");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function cleanStr_(val) {
+  return String(val === null || val === undefined ? "" : val).replace(/^'/, "").trim();
+}
+
+function normPadukuhan_(val) {
+  let p = cleanStr_(val).toUpperCase();
+  if (p === "MENDIRO") p = "MENDIR0";
+  return p;
+}
+
+// =========================================================================
+// 1. AMBIL DATA DASHBOARD LENGKAP (WARGA, MUTASI, SURAT, KAMITUWA)
+// =========================================================================
+function getDashboardData_(ss, filterWilayah) {
+  const sheetWarga = getOrCreateSheet_(ss, SHEET_WARGA, [
+    "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin",
+    "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW",
+    "Agama", "Pendidikan", "Jenis_Pekerjaan", "Status_Kawin",
+    "Status_Hubungan", "Kewarganegaraan", "Nama_Ayah", "Nama_Ibu", "Status_Kependudukan"
+  ]);
+
+  const rawWarga = sheetWarga.getDataRange().getValues();
+  const wargaList = [];
+  const kkSet = new Set();
+  let laki = 0;
+  let perempuan = 0;
+
+  const rekapPadukuhan = {};
+  const kkPerPadukuhan = {};
+  URUTAN_PADUKUHAN.forEach(p => {
+    rekapPadukuhan[p] = { jiwa: 0, kk: 0 };
+    kkPerPadukuhan[p] = new Set();
+  });
+
+  for (let i = 1; i < rawWarga.length; i++) {
+    const r = rawWarga[i];
+    const status = cleanStr_(r[18] || "AKTIF").toUpperCase();
+    if (status !== "AKTIF" && status !== "") continue;
+
+    const pad = normPadukuhan_(r[0]);
+    const noKK = cleanStr_(r[1]);
+    const nik = cleanStr_(r[2]);
+    const nama = cleanStr_(r[3]);
+    if (!nama && !nik) continue;
+
+    // Hitung rekap 10 padukuhan
+    if (rekapPadukuhan[pad]) {
+      rekapPadukuhan[pad].jiwa++;
+      if (noKK) kkPerPadukuhan[pad].add(noKK);
+    }
+
+    if (filterWilayah !== "SEMUA" && pad !== filterWilayah) continue;
+
+    const jk = cleanStr_(r[4]).toUpperCase();
+    const tmptLahir = cleanStr_(r[5]);
+    const tglLahir = formatDateCell_(r[6]);
+
+    if (noKK) kkSet.add(noKK);
+    if (jk === "LAKI-LAKI" || jk === "L") laki++;
+    else if (jk === "PEREMPUAN" || jk === "P") perempuan++;
+
+    wargaList.push({
+      no: wargaList.length + 1,
+      padukuhan: pad,
+      no_kk: noKK,
+      nik: nik,
+      nama: nama,
+      jk: jk,
+      tempat_lahir: tmptLahir,
+      tgl_lahir: tglLahir,
+      ttl: tmptLahir ? `${tmptLahir}, ${tglLahir}` : tglLahir,
+      alamat: cleanStr_(r[7]),
+      rt: cleanStr_(r[8]).padStart(3, "0"),
+      rw: cleanStr_(r[9]).padStart(3, "0"),
+      agama: cleanStr_(r[10]),
+      pendidikan: cleanStr_(r[11]),
+      pekerjaan: cleanStr_(r[12]),
+      status_kawin: cleanStr_(r[13]),
+      hubungan: cleanStr_(r[14]).toUpperCase(),
+      kewarganegaraan: cleanStr_(r[15]),
+      nama_ayah: cleanStr_(r[16]),
+      nama_ibu: cleanStr_(r[17])
+    });
+  }
+
+  URUTAN_PADUKUHAN.forEach(p => {
+    rekapPadukuhan[p].kk = kkPerPadukuhan[p].size;
+  });
+
+  // BUKU MUTASI
+  const sheetMutasi = getOrCreateSheet_(ss, SHEET_MUTASI, [
+    "Padukuhan", "Tanggal_Peristiwa", "Bulan_Tahun", "Jenis_Mutasi",
+    "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Alamat", "Keterangan"
+  ]);
+  const rawMutasi = sheetMutasi.getDataRange().getValues();
+  const mutasiList = [];
+  for (let i = rawMutasi.length - 1; i >= 1; i--) {
+    const r = rawMutasi[i];
+    const pad = normPadukuhan_(r[0]);
+    if (filterWilayah !== "SEMUA" && pad !== filterWilayah) continue;
+    mutasiList.push({
+      padukuhan: pad,
+      tgl: formatDateCell_(r[1]),
+      bulan_tahun: cleanStr_(r[2]),
+      jenis: cleanStr_(r[3]).toUpperCase(),
+      no_kk: cleanStr_(r[4]),
+      nik: cleanStr_(r[5]),
+      nama: cleanStr_(r[6]),
+      jk: cleanStr_(r[7]),
+      alamat: cleanStr_(r[8]),
+      ket: cleanStr_(r[9])
+    });
+  }
+
+  // SURAT KELUAR
+  const sheetSK = getOrCreateSheet_(ss, SHEET_SURAT_KELUAR, [
+    "Padukuhan", "Tahun", "No_Urut", "Nomor_Surat", "Tanggal_Surat",
+    "Jenis_Surat", "Tujuan", "Perihal", "Keterangan"
+  ]);
+  const rawSK = sheetSK.getDataRange().getValues();
+  const suratKeluarList = [];
+  let maxUrut = 0;
+  const tahunIni = String(new Date().getFullYear());
+
+  for (let i = rawSK.length - 1; i >= 1; i--) {
+    const r = rawSK[i];
+    const pad = normPadukuhan_(r[0]);
+    const thn = cleanStr_(r[1]);
+    const urut = parseInt(cleanStr_(r[2]), 10) || 0;
+    if (filterWilayah !== "SEMUA" && pad !== filterWilayah) continue;
+    if (thn === tahunIni && urut > maxUrut) maxUrut = urut;
+
+    suratKeluarList.push({
+      no: suratKeluarList.length + 1,
+      padukuhan: pad,
+      tahun: thn,
+      no_urut: cleanStr_(r[2]),
+      nomor_surat: cleanStr_(r[3]),
+      tgl_surat: formatDateCell_(r[4]),
+      jenis_surat: cleanStr_(r[5]),
+      tujuan: cleanStr_(r[6]),
+      perihal: cleanStr_(r[7]),
+      keterangan: cleanStr_(r[8])
+    });
+  }
+  const nextNomorUrut = String(maxUrut + 1).padStart(3, "0");
+
+  // SURAT MASUK
+  const sheetSM = getOrCreateSheet_(ss, SHEET_SURAT_MASUK, [
+    "Padukuhan", "Tahun", "No_Agenda", "Nomor_Surat_Asal", "Tanggal_Surat",
+    "Tanggal_Diterima", "Pengirim", "Perihal", "Keterangan"
+  ]);
+  const rawSM = sheetSM.getDataRange().getValues();
+  const suratMasukList = [];
+  for (let i = rawSM.length - 1; i >= 1; i--) {
+    const r = rawSM[i];
+    const pad = normPadukuhan_(r[0]);
+    if (filterWilayah !== "SEMUA" && pad !== filterWilayah) continue;
+    suratMasukList.push({
+      padukuhan: pad,
+      tahun: cleanStr_(r[1]),
+      no_agenda: cleanStr_(r[2]),
+      nomor_surat_asal: cleanStr_(r[3]),
+      tgl_surat: formatDateCell_(r[4]),
+      tgl_terima: formatDateCell_(r[5]),
+      pengirim: cleanStr_(r[6]),
+      perihal: cleanStr_(r[7]),
+      keterangan: cleanStr_(r[8])
+    });
+  }
+
+  // DATA KHUSUS KAMITUWA (1. BANSOS, 2. SOSBUD, 3. LAYANAN KESRA)
+  const bansosKamituwa = readFilteredTable_(ss, SHEET_KM_BANSOS,
+    ["Padukuhan", "No_KK", "NIK", "Nama", "Program", "Status", "Keterangan"],
+    ["padukuhan", "no_kk", "nik", "nama", "program", "status_bansos", "keterangan"],
+    0, filterWilayah, "#064e3b"
+  );
+
+  const sosbudKamituwa = readFilteredTable_(ss, SHEET_KM_SOSBUD,
+    ["Padukuhan", "Kategori", "Nama_Lembaga", "Ketua", "Jumlah_Anggota", "Keterangan"],
+    ["padukuhan", "kategori", "nama_lembaga", "ketua", "jumlah_anggota", "keterangan"],
+    0, filterWilayah, "#064e3b"
+  );
+
+  const layananKamituwa = readFilteredTable_(ss, SHEET_KM_LAYANAN,
+    ["Tanggal", "Padukuhan", "Jenis_Layanan", "Nama_Pemohon", "NIK", "Keterangan"],
+    ["tanggal", "padukuhan", "jenis_layanan", "nama_pemohon", "nik", "keterangan"],
+    1, filterWilayah, "#064e3b"
+  );
+
+  return {
+    status: "success",
+    totalWarga: wargaList.length,
+    totalKK: kkSet.size,
+    laki: laki,
+    perempuan: perempuan,
+    nextNomorUrut: nextNomorUrut,
+    rekapPadukuhan: rekapPadukuhan,
+    warga: wargaList,
+    mutasi: mutasiList,
+    suratKeluar: suratKeluarList,
+    suratMasuk: suratMasukList,
+    bansosKamituwa: bansosKamituwa,
+    sosbudKamituwa: sosbudKamituwa,
+    layananKamituwa: layananKamituwa
+  };
+}
+
+function readFilteredTable_(ss, sheetName, headers, keys, padukuhanColIdx, filterWilayah, color) {
+  const sheet = getOrCreateSheet_(ss, sheetName, headers, color);
+  const rows = sheet.getDataRange().
+
+
+
+
+
+Gemini adalah AI dan dapat membuat kesalahan.
+
+Menganalisis
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SIDUKUH - Sistem Informasi Kependudukan Padukuhan</title>
+  <title>SIDUK - Sistem Informasi Kependudukan</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -12,6 +934,8 @@
       --primary-dark: #0f294a;
       --primary-main: #1d4ed8;
       --primary-light: #eff6ff;
+      --kamituwa-dark: #064e3b;
+      --kamituwa-main: #047857;
       --bg-app: #f1f5f9;
       --text-main: #1e293b;
       --text-muted: #64748b;
@@ -21,12 +945,12 @@
       background-color: var(--bg-app);
       font-family: 'Plus Jakarta Sans', sans-serif;
       color: var(--text-main);
-      padding-bottom: 85px;
+      padding-bottom: 90px;
       -webkit-font-smoothing: antialiased;
     }
 
     /* ========================================== */
-    /* LAYAR LOGIN PROFESIONAL (SIDUKUH)          */
+    /* LAYAR LOGIN PROFESIONAL (SIDUK)            */
     /* ========================================== */
     .login-screen {
       min-height: 100vh;
@@ -57,7 +981,7 @@
       border-radius: 26px;
       padding: 0;
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       box-shadow: 0 25px 55px -12px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.1);
       overflow: hidden;
       position: relative;
@@ -70,6 +994,11 @@
       text-align: center;
       color: #ffffff;
       position: relative;
+      transition: background 0.3s ease;
+    }
+
+    .login-card-top.role-kamituwa {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
     }
 
     .login-gov-pill {
@@ -105,16 +1034,16 @@
     }
 
     .login-brand-title {
-      font-size: 1.65rem;
+      font-size: 1.75rem;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       margin: 0 0 4px 0;
       line-height: 1.1;
     }
 
     .login-brand-desc {
       font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
       margin: 0;
       font-weight: 500;
     }
@@ -154,7 +1083,7 @@
       padding: 12px 14px 12px 42px;
       border-radius: 14px;
       border: 1.5px solid #cbd5e1;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: #0f294a;
       background-color: #f8fafc;
@@ -202,10 +1131,6 @@
       font-size: 1.05rem;
     }
 
-    .btn-toggle-pin:hover {
-      color: #1d4ed8;
-    }
-
     .btn-login-submit {
       background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
       border: none;
@@ -222,12 +1147,7 @@
     .btn-login-submit:hover {
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
       transform: translateY(-1px);
-      box-shadow: 0 12px 24px -5px rgba(37, 99, 235, 0.55);
       color: #ffffff;
-    }
-
-    .btn-login-submit:active {
-      transform: translateY(0);
     }
 
     .login-card-footer {
@@ -239,6 +1159,9 @@
       color: #64748b;
     }
 
+    /* ========================================== */
+    /* HEADER & KOMPONEN APLIKASI UTAMA           */
+    /* ========================================== */
     .app-header {
       background: linear-gradient(135deg, #0f294a 0%, #1e40af 60%, #2563eb 100%);
       color: white;
@@ -246,6 +1169,11 @@
       border-bottom-left-radius: 26px;
       border-bottom-right-radius: 26px;
       box-shadow: 0 10px 25px -5px rgba(30, 64, 175, 0.25);
+    }
+
+    .app-header.theme-kamituwa {
+      background: linear-gradient(135deg, #064e3b 0%, #047857 60%, #059669 100%);
+      box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.25);
     }
 
     .brand-badge {
@@ -275,7 +1203,7 @@
     }
 
     .main-container {
-      max-width: 960px;
+      max-width: 980px;
       margin: -32px auto 0 auto;
       padding: 0 14px;
     }
@@ -398,7 +1326,7 @@
     }
 
     .table thead th {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
@@ -447,6 +1375,11 @@
       background-color: var(--primary-light);
     }
 
+    .nav-item-btn.active.kamituwa-nav {
+      color: var(--kamituwa-main);
+      background-color: #ecfdf5;
+    }
+
     .loading-overlay {
       position: fixed;
       top: 0;
@@ -464,6 +1397,13 @@
       text-align: center;
       padding: 20px;
     }
+
+    .pill-filter-btn {
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 12px;
+    }
   </style>
 </head>
 <body>
@@ -479,7 +1419,7 @@
 <!-- ========================================== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-card">
-    <div class="login-card-top">
+    <div id="loginCardTop" class="login-card-top">
       <div class="login-gov-pill">
         <i class="bi bi-building-fill-check"></i> Pemerintah Kalurahan Gulurejo
       </div>
@@ -488,29 +1428,34 @@
           <i class="bi bi-person-vcard-fill"></i>
         </div>
       </div>
-      <h1 class="login-brand-title">SIDUKUH</h1>
-      <p class="login-brand-desc">Sistem Informasi Kependudukan &amp; Administrasi Padukuhan</p>
+      <h1 class="login-brand-title">SIDUK</h1>
+      <p class="login-brand-desc">Sistem Informasi Kependudukan &amp; Kesejahteraan Rakyat</p>
     </div>
 
     <div class="login-card-body">
       <div class="mb-3">
         <label for="loginPadukuhan" class="login-field-label">
-          <i class="bi bi-geo-alt-fill text-primary"></i> Wilayah Padukuhan / Akses
+          <i class="bi bi-geo-alt-fill text-primary"></i> Wilayah Padukuhan / Jabatan Akses
         </label>
         <div class="login-input-wrap">
           <i class="bi bi-houses-fill login-input-icon"></i>
-          <select id="loginPadukuhan" class="form-select login-select">
-            <option value="KLIPUH">01. Pedukuhan Klipuh</option>
-            <option value="BONOREJO">02. Pedukuhan Bonorejo</option>
-            <option value="KRAGILAN" selected>03. Pedukuhan Kragilan</option>
-            <option value="SUMURMULING">04. Pedukuhan Sumurmuling</option>
-            <option value="GEGULU">05. Pedukuhan Gegulu</option>
-            <option value="SEMBUNGAN">06. Pedukuhan Sembungan</option>
-            <option value="WONOLOPO">07. Pedukuhan Wonolopo</option>
-            <option value="MENDIR0">08. Pedukuhan Mendiro</option>
-            <option value="PULO">09. Pedukuhan Pulo</option>
-            <option value="PENGKOL">10. Pedukuhan Pengkol</option>
-            <option value="KALURAHAN">🏛️ Admin Kalurahan Gulurejo</option>
+          <select id="loginPadukuhan" class="form-select login-select" onchange="ubahWarnaLogin()">
+            <optgroup label="Wilayah Padukuhan (Dukuh)">
+              <option value="KLIPUH">01. Padukuhan Klipuh</option>
+              <option value="BONOREJO">02. Padukuhan Bonorejo</option>
+              <option value="KRAGILAN" selected>03. Padukuhan Kragilan</option>
+              <option value="SUMURMULING">04. Padukuhan Sumurmuling</option>
+              <option value="GEGULU">05. Padukuhan Gegulu</option>
+              <option value="SEMBUNGAN">06. Padukuhan Sembungan</option>
+              <option value="WONOLOPO">07. Padukuhan Wonolopo</option>
+              <option value="MENDIR0">08. Padukuhan Mendiro</option>
+              <option value="PULO">09. Padukuhan Pulo</option>
+              <option value="PENGKOL">10. Padukuhan Pengkol</option>
+            </optgroup>
+            <optgroup label="Pamong Kalurahan">
+              <option value="KAMITUWA">🌿 Kamituwa (Kesra &amp; Sosial Budaya)</option>
+              <option value="KALURAHAN">🏛️ Admin Kalurahan Gulurejo</option>
+            </optgroup>
           </select>
         </div>
       </div>
@@ -528,9 +1473,9 @@
         </div>
       </div>
 
-      <button class="btn btn-login-submit w-100 d-flex align-items-center justify-content-center gap-2" onclick="prosesLogin()">
+      <button id="btnLoginSubmit" class="btn btn-login-submit w-100 d-flex align-items-center justify-content-center gap-2" onclick="prosesLogin()">
         <i class="bi bi-box-arrow-in-right fs-5"></i>
-        <span>Masuk ke Sistem</span>
+        <span>Masuk ke SIDUK</span>
       </button>
     </div>
 
@@ -544,13 +1489,13 @@
 <!-- APLIKASI UTAMA (TAMPIL SETELAH LOGIN)      -->
 <!-- ========================================== -->
 <div id="mainApp" style="display:none;">
-  <header class="app-header">
-    <div class="container" style="max-width: 960px;">
+  <header id="appHeader" class="app-header">
+    <div class="container" style="max-width: 980px;">
       <div class="d-flex justify-content-between align-items-start gap-2">
         <div>
-          <span class="brand-badge"><i class="bi bi-shield-check"></i> SIDUKUH</span>
-          <h1 class="app-title" id="headerWilayah">Pedukuhan Kragilan</h1>
-          <p class="app-subtitle">Kalurahan Gulurejo • Kapanewon Lendah</p>
+          <span class="brand-badge"><i class="bi bi-shield-check"></i> SIDUK</span>
+          <h1 class="app-title" id="headerWilayah">Padukuhan Kragilan</h1>
+          <p class="app-subtitle" id="headerSubWilayah">Kalurahan Gulurejo • Kapanewon Lendah, Kab. Kulon Progo</p>
         </div>
         <div class="d-flex gap-2">
           <button class="btn btn-light btn-sm rounded-pill px-3 fw-bold text-primary shadow-sm" onclick="loadData(true)">
@@ -562,7 +1507,7 @@
         </div>
       </div>
 
-      <!-- Filter Wilayah Khusus Super Admin Kalurahan -->
+      <!-- Filter Wilayah Khusus Super Admin Kalurahan & Kamituwa -->
       <div id="adminFilterBox" class="mt-3 pt-2 border-top border-white border-opacity-25" style="display:none;">
         <div class="d-flex align-items-center gap-2">
           <span class="small fw-semibold text-white-50 text-nowrap"><i class="bi bi-funnel-fill"></i> Filter Wilayah:</span>
@@ -585,6 +1530,7 @@
   </header>
 
   <main class="main-container">
+    <!-- KARTU STATISTIK UTAMA -->
     <div class="row g-2 g-md-3 mb-3">
       <div class="col-6 col-md-3">
         <div class="stat-card">
@@ -617,7 +1563,7 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- HALAMAN 1: BERANDA                         -->
+    <!-- HALAMAN 1: BERANDA (DUKUH / ADMIN)         -->
     <!-- ========================================== -->
     <section id="page-home" class="app-page">
       <div class="content-card">
@@ -650,7 +1596,7 @@
         </div>
       </div>
 
-      <!-- Rekap Per Padukuhan (Khusus Admin Kalurahan) -->
+      <!-- Rekap Per Padukuhan (Admin Kalurahan & Kamituwa) -->
       <div id="rekapPadukuhanCard" class="content-card" style="display:none;">
         <div class="section-title"><i class="bi bi-building-fill text-primary"></i> Rekap 10 Padukuhan (Kalurahan Gulurejo)</div>
         <p class="text-muted small mb-3">Ringkasan total penduduk aktif dan KK dari barat ke timur.</p>
@@ -666,7 +1612,7 @@
       </div>
 
       <div class="content-card">
-        <div class="section-title"><i class="bi bi-pie-chart-fill text-warning"></i> Kelompok Usia (Posyandu & Lansia)</div>
+        <div class="section-title"><i class="bi bi-pie-chart-fill text-warning"></i> Kelompok Usia (Posyandu &amp; Lansia)</div>
         <p class="text-muted small mb-3">Dihitung otomatis dari tanggal lahir warga aktif.</p>
         <div class="row g-2 text-center" id="rekapUsiaContainer">
           <div class="col-6 col-md-3">
@@ -702,7 +1648,356 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- HALAMAN 2: SCAN KK                         -->
+    <!-- HALAMAN KHUSUS KAMITUWA 1: KESRA & BANSOS   -->
+    <!-- ========================================== -->
+    <section id="page-kamituwa-kesra" class="app-page" style="display:none;">
+      <!-- Ringkasan Kerentanan Sosial Otomatis -->
+      <div class="content-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div class="section-title text-success mb-0"><i class="bi bi-heart-pulse-fill"></i> Pemetaan Kerentanan &amp; Sasaran Kesra</div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Kab. Kulon Progo</span>
+        </div>
+        <p class="text-muted small mb-3">Analisis otomatis dari database 10 Padukuhan untuk sinkronisasi DTSEN, Posyandu ILP, dan Dinsos P3AP2KB.</p>
+
+        <div class="row g-2 text-center mb-3">
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border bg-light h-100">
+              <div class="fw-bold text-dark small">Balita &amp; Baduta</div>
+              <div class="text-muted" style="font-size:0.7rem;">Sasaran Posyandu (0–5 th)</div>
+              <div class="fs-4 fw-bold text-primary mt-1" id="kmBalita">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border bg-light h-100">
+              <div class="fw-bold text-dark small">Lansia (60+ th)</div>
+              <div class="text-muted" style="font-size:0.7rem;">Total Warga Lanjut Usia</div>
+              <div class="fs-4 fw-bold text-danger mt-1" id="kmLansia">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border bg-warning-subtle h-100">
+              <div class="fw-bold text-dark small">Lansia Tunggal</div>
+              <div class="text-muted" style="font-size:0.7rem;">1 KK Hanya 1 Jiwa (≥60 th)</div>
+              <div class="fs-4 fw-bold text-warning-emphasis mt-1" id="kmLansiaTunggal">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border bg-info-subtle h-100">
+              <div class="fw-bold text-dark small">PEKKA (KK Perempuan)</div>
+              <div class="text-muted" style="font-size:0.7rem;">Kepala Keluarga Perempuan</div>
+              <div class="fs-4 fw-bold text-info-emphasis mt-1" id="kmPekka">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peringatan Mutasi Kematian / Pindah Penerima Bansos -->
+        <div id="alertMutasiBansos" class="alert alert-warning border-warning d-flex align-items-start gap-2 small mb-0" style="display:none;">
+          <i class="bi bi-exclamation-triangle-fill fs-5 text-warning-emphasis"></i>
+          <div>
+            <strong>Perhatian Verifikasi SIKS-NG / JKN-KIS:</strong>
+            <div id="alertMutasiBansosText">Terdapat penerima bantuan sosial yang tercatat meninggal dunia atau pindah keluar.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input / Penandaan Penerima Bansos (PKH, BPNT, BLT DD, PBI-JK, RTLH) -->
+      <div class="content-card">
+        <div class="section-title text-success mb-2"><i class="bi bi-patch-check-fill"></i> Pencatatan Penerima Bantuan Sosial &amp; Jaminan</div>
+        <p class="text-muted small mb-3">Tandai warga/KK penerima program bantuan agar terpantau saat ada laporan mutasi dari Dukuh.</p>
+
+        <div class="border rounded-3 p-3 bg-light mb-3">
+          <div class="row g-2">
+            <div class="col-12">
+              <label class="form-label small fw-bold mb-1">Cari Warga / Kepala Keluarga (Ketik Nama atau NIK)</label>
+              <input type="text" id="kmCariWargaBansos" class="form-control form-control-sm mb-1" placeholder="Ketik minimal 3 huruf nama atau NIK..." oninput="saringSelectWargaBansos()">
+              <select id="kmPilihWargaBansos" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Jenis Program Bantuan</label>
+              <select id="kmJenisBansos" class="form-select form-select-sm">
+                <option value="PKH">PKH (Program Keluarga Harapan)</option>
+                <option value="BPNT / SEMBAKO">BPNT / Bantuan Pangan Sembako</option>
+                <option value="BLT DANA DESA">BLT Dana Desa (Kemiskinan Ekstrem)</option>
+                <option value="PBI-JK (KIS APBN/APBD)">PBI-JK / BPJS Gratis (KIS)</option>
+                <option value="RTLH">Calon / Penerima RTLH</option>
+                <option value="SANTUNAN DUKA / SOSIAL">Santunan Duka / Bantuan Sosial</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Status Kepesertaan</label>
+              <select id="kmStatusBansos" class="form-select form-select-sm">
+                <option value="AKTIF">AKTIF PENERIMA</option>
+                <option value="USULAN BARU">USULAN BARU (MUSKAL)</option>
+                <option value="NONAKTIF / GRADUASI">NONAKTIF / GRADUASI</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Tahun / Keterangan</label>
+              <input type="text" id="kmKetBansos" class="form-control form-control-sm" placeholder="Contoh: Tahap IV 2026 / ID DTKS">
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanDataBansos()">
+                💾 Simpan Data Penerima Bantuan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-bold text-muted">Daftar Penerima Bantuan Sosial Terdaftar</span>
+          <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
+            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel Bansos
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm align-middle mb-0">
+            <thead class="table-success text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>NIK</th>
+                <th>Nama Warga</th>
+                <th>Program</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyKamituwaBansos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Filter Cepat Sasaran Kerentanan (Lansia Tunggal, PEKKA, Balita, Lansia) -->
+      <div class="content-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div class="section-title mb-0"><i class="bi bi-funnel-fill text-primary"></i> Daftar Sasaran Terpilah (Otomatis)</div>
+          <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSasaranKerentanan()">
+            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Sasaran
+          </button>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          <button class="btn btn-outline-primary pill-filter-btn active" onclick="setFilterKerentanan('LANSIA_TUNGGAL', this)">Lansia Tunggal</button>
+          <button class="btn btn-outline-primary pill-filter-btn" onclick="setFilterKerentanan('PEKKA', this)">KK Perempuan (PEKKA)</button>
+          <button class="btn btn-outline-primary pill-filter-btn" onclick="setFilterKerentanan('BALITA', this)">Balita (0–5 Th)</button>
+          <button class="btn btn-outline-primary pill-filter-btn" onclick="setFilterKerentanan('LANSIA', this)">Semua Lansia (60+ Th)</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm align-middle mb-0">
+            <thead class="table-light text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>No. KK</th>
+                <th>NIK</th>
+                <th>Nama Lengkap</th>
+                <th>L/P</th>
+                <th>Umur</th>
+                <th>RT/RW</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySasaranKerentanan"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- HALAMAN KHUSUS KAMITUWA 2: SOSIAL BUDAYA   -->
+    <!-- ========================================== -->
+    <section id="page-kamituwa-sosbud" class="app-page" style="display:none;">
+      <div class="content-card">
+        <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
+        <p class="text-muted small mb-3">Pendataan lembaga kemasyarakatan, kader Posyandu/KPM, kelompok seni budaya (Danais/Rintisan Kalurahan Budaya), serta tempat ibadah &amp; rohaniawan di Kulon Progo.</p>
+
+        <div class="border rounded-3 p-3 bg-light mb-3">
+          <h6 class="fw-bold text-success mb-2"><i class="bi bi-plus-circle-fill"></i> Tambah Data Lembaga / Kelompok / Sarana</h6>
+          <div class="row g-2">
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Wilayah Padukuhan</label>
+              <select id="sbPadukuhan" class="form-select form-select-sm">
+                <option value="KLIPUH">01. Klipuh</option>
+                <option value="BONOREJO">02. Bonorejo</option>
+                <option value="KRAGILAN">03. Kragilan</option>
+                <option value="SUMURMULING">04. Sumurmuling</option>
+                <option value="GEGULU">05. Gegulu</option>
+                <option value="SEMBUNGAN">06. Sembungan</option>
+                <option value="WONOLOPO">07. Wonolopo</option>
+                <option value="MENDIR0">08. Mendiro</option>
+                <option value="PULO">09. Pulo</option>
+                <option value="PENGKOL">10. Pengkol</option>
+                <option value="KALURAHAN">Tingkat Kalurahan</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Kategori Bidang</label>
+              <select id="sbKategori" class="form-select form-select-sm">
+                <option value="SENI & BUDAYA">🎭 Kelompok Seni &amp; Budaya (Karawitan/Jatilan/dll)</option>
+                <option value="KEAGAMAAN & ROHANIAWAN">🕌 Tempat Ibadah &amp; Kaum/Modin/Marbot</option>
+                <option value="POSYANDU & KADER KESEHATAN">🩺 Posyandu ILP / KPM / Kader Kesehatan</option>
+                <option value="PKK & KETAHANAN KELUARGA">👩‍👧‍👦 PKK / BKB / BKR / BKL</option>
+                <option value="KARANG TARUNA & OLAHRAGA">⚽ Karang Taruna / Klub Olahraga</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Nama Lembaga / Kelompok / Sarana</label>
+              <input type="text" id="sbNama" class="form-control form-control-sm" placeholder="Contoh: Paguyuban Karawitan Laras Madya">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Ketua / Penanggung Jawab</label>
+              <input type="text" id="sbKetua" class="form-control form-control-sm" placeholder="Nama Ketua / Takmir / Modin">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-bold mb-1">Jml Anggota / Pengurus</label>
+              <input type="number" id="sbJumlah" class="form-control form-control-sm" placeholder="Contoh: 25">
+            </div>
+            <div class="col-12 col-md-5">
+              <label class="form-label small fw-bold mb-1">No. HP / No. Register / Keterangan</label>
+              <input type="text" id="sbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. Induk Kebudayaan / Insentif Modin">
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya()">
+                💾 Simpan Data Lembaga Sosial Budaya
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-bold text-muted">Direktori Lembaga Sosial, Keagamaan &amp; Kebudayaan</span>
+          <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
+            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel Sosbud
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm align-middle mb-0">
+            <thead class="table-success text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>Kategori</th>
+                <th>Nama Lembaga / Sarana</th>
+                <th>Ketua / PJ</th>
+                <th class="text-center">Anggota</th>
+                <th>Keterangan / Register</th>
+              </tr>
+            </thead>
+            <tbody id="tbodySosbud"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- HALAMAN KHUSUS KAMITUWA 3: REKOMENDASI KESRA-->
+    <!-- ========================================== -->
+    <section id="page-kamituwa-layanan" class="app-page" style="display:none;">
+      <div class="content-card">
+        <div class="section-title text-success mb-1"><i class="bi bi-file-earmark-medical-fill"></i> Register Pelayanan Kesejahteraan &amp; Rekomendasi</div>
+        <p class="text-muted small mb-3">Pencatatan SKTM (Sekolah/Kesehatan), Reaktivasi BPJS PBI/KIS, Pengajuan RTLH, serta Santunan Duka Warga Meninggal.</p>
+
+        <div class="border rounded-3 p-3 bg-light mb-3">
+          <h6 class="fw-bold text-success mb-2"><i class="bi bi-pencil-square"></i> Catat Layanan / Rekomendasi Baru</h6>
+          <div class="row g-2">
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Tanggal Layanan</label>
+              <input type="text" id="klTanggal" inputmode="numeric" maxlength="10" class="form-control form-control-sm" oninput="formatTanggalOtomatis(this)">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Jenis Layanan Kesra</label>
+              <select id="klJenis" class="form-select form-select-sm">
+                <option value="SKTM PENDIDIKAN (PIP/BEASISWA)">SKTM Pendidikan (PIP / Beasiswa)</option>
+                <option value="SKTM KESEHATAN / RS">SKTM Kesehatan / Keringanan RS</option>
+                <option value="REKOMENDASI REAKTIVASI KIS/PBI">Rekomendasi Reaktivasi BPJS PBI/KIS</option>
+                <option value="SANTUNAN DUKA / KEMATIAN">Santunan Duka / Akta Kematian</option>
+                <option value="PROPOSAL RTLH / BANTUAN SOSIAL">Rekomendasi Proposal RTLH / Bansos</option>
+                <option value="BENCANA ALAM / SOSIAL">Laporan Kejadian Bencana Sosial</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Wilayah Padukuhan</label>
+              <select id="klPadukuhan" class="form-select form-select-sm">
+                <option value="KLIPUH">01. Klipuh</option>
+                <option value="BONOREJO">02. Bonorejo</option>
+                <option value="KRAGILAN">03. Kragilan</option>
+                <option value="SUMURMULING">04. Sumurmuling</option>
+                <option value="GEGULU">05. Gegulu</option>
+                <option value="SEMBUNGAN">06. Sembungan</option>
+                <option value="WONOLOPO">07. Wonolopo</option>
+                <option value="MENDIR0">08. Mendiro</option>
+                <option value="PULO">09. Pulo</option>
+                <option value="PENGKOL">10. Pengkol</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-bold mb-1">Nama Pemohon / Warga Sasaran</label>
+              <input type="text" id="klNamaPemohon" class="form-control form-control-sm" placeholder="Nama Lengkap Warga">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-bold mb-1">NIK Pemohon (Opsional)</label>
+              <input type="text" id="klNikPemohon" class="form-control form-control-sm" placeholder="16 Digit NIK">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-bold mb-1">Tujuan Instansi &amp; Keterangan Tindak Lanjut</label>
+              <input type="text" id="klKeterangan" class="form-control form-control-sm" placeholder="Contoh: Ditujukan ke Dinsos P3AP2KB Kulon Progo / RSUD Wates">
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanLayananKamituwa()">
+                💾 Simpan Register Pelayanan Kesra
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-bold text-muted">Riwayat Register Layanan Kesejahteraan</span>
+          <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelLayananKamituwa()">
+            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel Register
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm align-middle mb-0">
+            <thead class="table-success text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Tanggal</th>
+                <th>Padukuhan</th>
+                <th>Jenis Layanan</th>
+                <th>Nama Warga</th>
+                <th>NIK</th>
+                <th>Tujuan &amp; Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLayananKamituwa"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Rekap Kematian Warga Terbaru (Otomatis dari Laporan Dukuh untuk Santunan Duka) -->
+      <div class="content-card">
+        <div class="section-title mb-1"><i class="bi bi-journal-check text-dark"></i> Log Kematian Warga (Dari Laporan Dukuh)</div>
+        <p class="text-muted small mb-2">Otomatis menarik laporan kematian dari 10 Padukuhan untuk keperluan santunan duka &amp; pencoretan DTSEN/BPJS.</p>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm align-middle mb-0">
+            <thead class="table-dark text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>Tgl Meninggal</th>
+                <th>Nama Almarhum/ah</th>
+                <th>NIK</th>
+                <th>Alamat</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyLogKematianKamituwa"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- HALAMAN 2: SCAN KK (DUKUH / ADMIN)         -->
     <!-- ========================================== -->
     <section id="page-scan" class="app-page" style="display:none;">
       <div class="content-card">
@@ -716,7 +2011,7 @@
           <div id="placeholderKamera">
             <div class="upload-icon-circle"><i class="bi bi-camera-fill"></i></div>
             <h6 class="fw-bold mb-1 text-dark">Ketuk untuk Jepret Foto KK (Kamera)</h6>
-            <p class="text-muted small mb-0">Pastikan posisi kertas rata & tulisan NIK terbaca jelas</p>
+            <p class="text-muted small mb-0">Pastikan posisi kertas rata &amp; tulisan NIK terbaca jelas</p>
           </div>
           <div id="previewFotoBox" style="display:none;">
             <img id="imgPreviewKK" class="img-fluid rounded-3 mb-2 shadow-sm" style="max-height: 220px; object-fit: contain;">
@@ -731,7 +2026,7 @@
         </div>
 
         <button id="btnProsesKK" class="btn btn-primary w-100 py-2.5 fw-bold rounded-pill shadow-sm mt-2" style="display:none;" onclick="mulaiScan(false)">
-          <i class="bi bi-magic"></i> Proses & Ekstrak Data KK
+          <i class="bi bi-magic"></i> Proses &amp; Ekstrak Data KK
         </button>
       </div>
 
@@ -824,7 +2119,7 @@
           <h6 class="fw-bold text-primary mb-3"><i class="bi bi-emoji-smile"></i> Form Kelahiran Baru</h6>
           <div class="row g-2">
             <div class="col-12">
-              <label class="form-label small fw-bold mb-1">Cari & Pilih Kepala Keluarga (Otomatis Isi Orang Tua & Alamat)</label>
+              <label class="form-label small fw-bold mb-1">Cari &amp; Pilih Kepala Keluarga (Otomatis Isi Orang Tua &amp; Alamat)</label>
               <input type="text" id="cariKKLahir" class="form-control form-control-sm mb-2" placeholder="Ketik nama kepala keluarga atau No. KK..." oninput="filterDropdownKK()">
               <select id="pilihKKLahir" class="form-select form-select-sm" onchange="isiOtomatisKeluarga()">
                 <option value="">-- Pilih Kepala Keluarga --</option>
@@ -888,7 +2183,6 @@
         <div id="formKeluarMati" class="border rounded-3 p-3 bg-light" style="display:none;">
           <h6 class="fw-bold text-danger mb-3" id="judulFormKeluarMati">Form Warga Meninggal / Pindah</h6>
           <div class="row g-2">
-            <!-- Opsi khusus Pindah Keluar: Perorangan atau 1 KK -->
             <div class="col-12" id="boxModePindah" style="display:none;">
               <label class="form-label small fw-bold mb-1">Lingkup Kepindahan</label>
               <div class="btn-group w-100" role="group">
@@ -900,16 +2194,14 @@
               </div>
             </div>
 
-            <!-- Input Mode Perorangan -->
             <div class="col-12" id="boxPilihIndividu">
-              <label class="form-label small fw-bold mb-1">Cari & Pilih Nama Warga</label>
+              <label class="form-label small fw-bold mb-1">Cari &amp; Pilih Nama Warga</label>
               <input type="text" id="filterDropdownWarga" class="form-control form-control-sm mb-1" placeholder="Ketik nama untuk menyaring..." onkeyup="saringSelectWarga()">
               <select id="pilihWargaMutasi" class="form-select form-select-sm"></select>
             </div>
 
-            <!-- Input Mode 1 KK Penuh -->
             <div class="col-12" id="boxPilihKKPindah" style="display:none;">
-              <label class="form-label small fw-bold mb-1">Cari & Pilih Kepala Keluarga / No. KK</label>
+              <label class="form-label small fw-bold mb-1">Cari &amp; Pilih Kepala Keluarga / No. KK</label>
               <input type="text" id="filterDropdownKKPindah" class="form-control form-control-sm mb-1" placeholder="Ketik nama kepala keluarga atau No. KK..." onkeyup="saringSelectKKPindah()">
               <select id="pilihKKPindah" class="form-select form-select-sm mb-2" onchange="tampilkanAnggotaKKPindah()">
                 <option value="">-- Pilih Keluarga yang Pindah --</option>
@@ -926,7 +2218,7 @@
               <input type="text" id="ketMutasiKeluarMati" class="form-control form-control-sm" placeholder="Contoh: Pindah ke Sleman / Meninggal karena sakit">
             </div>
             <div class="col-12 mt-3">
-              <button class="btn btn-danger w-100 fw-bold rounded-pill" onclick="simpanKeluarMati()">💾 Simpan & Catat Mutasi</button>
+              <button class="btn btn-danger w-100 fw-bold rounded-pill" onclick="simpanKeluarMati()">💾 Simpan &amp; Catat Mutasi</button>
             </div>
           </div>
         </div>
@@ -957,7 +2249,7 @@
           </div>
 
           <button id="btnProsesKKPendatang" class="btn btn-success w-100 fw-bold rounded-pill mt-2" style="display:none;" onclick="mulaiScan(true)">
-            <i class="bi bi-magic"></i> Proses & Ekstrak KK Pendatang
+            <i class="bi bi-magic"></i> Proses &amp; Ekstrak KK Pendatang
           </button>
         </div>
       </div>
@@ -1198,7 +2490,8 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
+  <!-- NAVIGASI BAWAH: MODE DUKUH / ADMIN -->
+  <nav id="navStandard" class="bottom-nav">
     <button class="nav-item-btn active" id="nav-home" onclick="switchPage('home')">
       <i class="bi bi-house-door-fill"></i>
       <span>Beranda</span>
@@ -1220,6 +2513,26 @@
       <span>Warga</span>
     </button>
   </nav>
+
+  <!-- NAVIGASI BAWAH: MODE KAMITUWA (KULON PROGO) -->
+  <nav id="navKamituwa" class="bottom-nav" style="display:none;">
+    <button class="nav-item-btn kamituwa-nav active" id="nav-kamituwa-kesra" onclick="switchPage('kamituwa-kesra')">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>Kesra &amp; Bansos</span>
+    </button>
+    <button class="nav-item-btn kamituwa-nav" id="nav-kamituwa-sosbud" onclick="switchPage('kamituwa-sosbud')">
+      <i class="bi bi-bank2"></i>
+      <span>Sosial Budaya</span>
+    </button>
+    <button class="nav-item-btn kamituwa-nav" id="nav-kamituwa-layanan" onclick="switchPage('kamituwa-layanan')">
+      <i class="bi bi-file-earmark-medical-fill"></i>
+      <span>Rekomendasi</span>
+    </button>
+    <button class="nav-item-btn kamituwa-nav" id="nav-data-km" onclick="switchPage('data')">
+      <i class="bi bi-people-fill"></i>
+      <span>Data Warga</span>
+    </button>
+  </nav>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -1232,12 +2545,29 @@
   let globalMutasi = [];
   let globalSuratKeluar = [];
   let globalSuratMasuk = [];
+  let globalBansos = [];
+  let globalSosbud = [];
+  let globalLayananKm = [];
+  let activeFilterKerentanan = "LANSIA_TUNGGAL";
   let modePendatang = false;
 
   const URUTAN_PADUKUHAN = [
     "KLIPUH", "BONOREJO", "KRAGILAN", "SUMURMULING", "GEGULU",
     "SEMBUNGAN", "WONOLOPO", "MENDIR0", "PULO", "PENGKOL"
   ];
+
+  function ubahWarnaLogin() {
+    const val = document.getElementById('loginPadukuhan').value;
+    const top = document.getElementById('loginCardTop');
+    const btn = document.getElementById('btnLoginSubmit');
+    if (val === 'KAMITUWA') {
+      top.classList.add('role-kamituwa');
+      btn.style.background = 'linear-gradient(135deg, #065f46 0%, #059669 100%)';
+    } else {
+      top.classList.remove('role-kamituwa');
+      btn.style.background = 'linear-gradient(135deg, #1e40af 0%, #2563eb 100%)';
+    }
+  }
 
   function togglePinVisibility() {
     const input = document.getElementById('loginPin');
@@ -1286,15 +2616,16 @@
     document.getElementById('skTanggal').value = tglStr;
     document.getElementById('smTglSurat').value = tglStr;
     document.getElementById('smTglTerima').value = tglStr;
+    document.getElementById('klTanggal').value = tglStr;
 
-    const saved = localStorage.getItem("sidukuh_v2_session");
+    const saved = localStorage.getItem("siduk_v3_session");
     if (saved) {
       try {
         currentSession = JSON.parse(saved);
         aktifkanTampilanUtama();
         loadData(false);
       } catch (e) {
-        localStorage.removeItem("sidukuh_v2_session");
+        localStorage.removeItem("siduk_v3_session");
       }
     }
   };
@@ -1307,13 +2638,13 @@
       return;
     }
 
-    showLoader("Memverifikasi PIN...");
+    showLoader("Memverifikasi PIN SIDUK...");
     try {
       const res = await callBackend({ action: "login", padukuhan: padukuhan, pin: pin });
       hideLoader();
       if (res.status === "success") {
         currentSession = Object.assign({ pin: pin }, res.sesi);
-        localStorage.setItem("sidukuh_v2_session", JSON.stringify(currentSession));
+        localStorage.setItem("siduk_v3_session", JSON.stringify(currentSession));
         document.getElementById('loginPin').value = "";
         document.getElementById('loginPin').type = "password";
         document.getElementById('iconTogglePin').className = "bi bi-eye-fill";
@@ -1331,20 +2662,37 @@
   function aktifkanTampilanUtama() {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('mainApp').style.display = 'block';
-    document.getElementById('headerWilayah').innerText = currentSession.label;
+    const isKamituwa = (currentSession.padukuhan === "KAMITUWA" || currentSession.isKamituwa);
+    const labelTampil = (currentSession.label || "").replace(/Pedukuhan/gi, "Padukuhan");
+    document.getElementById('headerWilayah').innerText = labelTampil;
 
-    if (currentSession.isAdmin) {
+    const headerEl = document.getElementById('appHeader');
+    if (isKamituwa) {
+      headerEl.classList.add('theme-kamituwa');
+      document.getElementById('headerSubWilayah').innerText = "Urusan Kesejahteraan Rakyat & Sosial Budaya • Kab. Kulon Progo";
       document.getElementById('adminFilterBox').style.display = 'block';
-      document.getElementById('rekapPadukuhanCard').style.display = 'block';
+      document.getElementById('navStandard').style.display = 'none';
+      document.getElementById('navKamituwa').style.display = 'flex';
+      switchPage('kamituwa-kesra');
     } else {
-      document.getElementById('adminFilterBox').style.display = 'none';
-      document.getElementById('rekapPadukuhanCard').style.display = 'none';
+      headerEl.classList.remove('theme-kamituwa');
+      document.getElementById('headerSubWilayah').innerText = "Kalurahan Gulurejo • Kapanewon Lendah, Kab. Kulon Progo";
+      document.getElementById('navStandard').style.display = 'flex';
+      document.getElementById('navKamituwa').style.display = 'none';
+      if (currentSession.isAdmin) {
+        document.getElementById('adminFilterBox').style.display = 'block';
+        document.getElementById('rekapPadukuhanCard').style.display = 'block';
+      } else {
+        document.getElementById('adminFilterBox').style.display = 'none';
+        document.getElementById('rekapPadukuhanCard').style.display = 'none';
+      }
+      switchPage('home');
     }
   }
 
   function logoutApp() {
     currentSession = null;
-    localStorage.removeItem("sidukuh_v2_session");
+    localStorage.removeItem("siduk_v3_session");
     document.getElementById('mainApp').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
   }
@@ -1369,7 +2717,13 @@
     document.querySelectorAll('.app-page').forEach(p => p.style.display = 'none');
     document.querySelectorAll('.nav-item-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('page-' + pageName).style.display = 'block';
-    document.getElementById('nav-' + pageName).classList.add('active');
+
+    const navBtn = document.getElementById('nav-' + pageName);
+    if (navBtn) navBtn.classList.add('active');
+    if (pageName === 'data' && (currentSession?.padukuhan === 'KAMITUWA' || currentSession?.isKamituwa)) {
+      const btnKm = document.getElementById('nav-data-km');
+      if (btnKm) btnKm.classList.add('active');
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1875,6 +3229,229 @@
     }
   }
 
+  // ==========================================
+  // FUNGSI KHUSUS KAMITUWA (KULON PROGO)
+  // ==========================================
+  function saringSelectWargaBansos() {
+    const q = (document.getElementById('kmCariWargaBansos').value || '').toLowerCase().trim();
+    const sel = document.getElementById('kmPilihWargaBansos');
+    if (!sel) return;
+    sel.innerHTML = "";
+    const list = globalWarga.filter(w =>
+      (w.nama || '').toLowerCase().includes(q) ||
+      (w.nik || '').includes(q) ||
+      (w.no_kk || '').includes(q)
+    ).slice(0, 60);
+
+    list.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w.nik;
+      opt.text = `${w.nama} (${w.nik}) — ${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan} RT ${w.rt}`;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function simpanDataBansos() {
+    const nik = document.getElementById('kmPilihWargaBansos').value;
+    if (!nik) {
+      alert("Pilih warga penerima bantuan terlebih dahulu!");
+      return;
+    }
+    const warga = globalWarga.find(w => w.nik === nik) || {};
+    const payload = {
+      padukuhan: warga.padukuhan || "",
+      no_kk: warga.no_kk || "",
+      nik: nik,
+      nama: warga.nama || "",
+      program: document.getElementById('kmJenisBansos').value,
+      status_bansos: document.getElementById('kmStatusBansos').value,
+      keterangan: document.getElementById('kmKetBansos').value
+    };
+
+    showLoader("Menyimpan Data Bantuan Sosial...");
+    try {
+      const res = await callBackend({ action: "simpanBansosKamituwa", payload: payload });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById('kmKetBansos').value = "";
+        loadData(false);
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Gagal menyimpan bansos: " + err.message);
+    }
+  }
+
+  async function simpanSosialBudaya() {
+    const nama = document.getElementById('sbNama').value.trim();
+    const ketua = document.getElementById('sbKetua').value.trim();
+    if (!nama || !ketua) {
+      alert("Nama Lembaga/Kelompok dan Ketua/PJ wajib diisi!");
+      return;
+    }
+    const payload = {
+      padukuhan: document.getElementById('sbPadukuhan').value,
+      kategori: document.getElementById('sbKategori').value,
+      nama_lembaga: nama,
+      ketua: ketua,
+      jumlah_anggota: document.getElementById('sbJumlah').value || "0",
+      keterangan: document.getElementById('sbKeterangan').value
+    };
+
+    showLoader("Menyimpan Data Sosial Budaya...");
+    try {
+      const res = await callBackend({ action: "simpanSosbudKamituwa", payload: payload });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById('sbNama').value = "";
+        document.getElementById('sbKetua').value = "";
+        document.getElementById('sbJumlah').value = "";
+        document.getElementById('sbKeterangan').value = "";
+        loadData(false);
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Gagal menyimpan data sosial budaya: " + err.message);
+    }
+  }
+
+  async function simpanLayananKamituwa() {
+    const nama = document.getElementById('klNamaPemohon').value.trim();
+    if (!nama) {
+      alert("Nama pemohon / warga sasaran wajib diisi!");
+      return;
+    }
+    const payload = {
+      tanggal: document.getElementById('klTanggal').value,
+      padukuhan: document.getElementById('klPadukuhan').value,
+      jenis_layanan: document.getElementById('klJenis').value,
+      nama_pemohon: nama,
+      nik: document.getElementById('klNikPemohon').value,
+      keterangan: document.getElementById('klKeterangan').value
+    };
+
+    showLoader("Menyimpan Register Layanan Kesra...");
+    try {
+      const res = await callBackend({ action: "simpanLayananKamituwa", payload: payload });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById('klNamaPemohon').value = "";
+        document.getElementById('klNikPemohon').value = "";
+        document.getElementById('klKeterangan').value = "";
+        loadData(false);
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Gagal menyimpan layanan kesra: " + err.message);
+    }
+  }
+
+  function hitungKerentananKamituwa() {
+    const kkCountMap = {};
+    globalWarga.forEach(w => {
+      if (w.no_kk) kkCountMap[w.no_kk] = (kkCountMap[w.no_kk] || 0) + 1;
+    });
+
+    let balita = 0, lansia = 0, lansiaTunggal = 0, pekka = 0;
+    globalWarga.forEach(w => {
+      const umur = hitungUmur(w.tgl_lahir);
+      const jk = (w.jk || "").toUpperCase();
+      const hub = (w.hubungan || "").toUpperCase();
+      if (umur >= 0 && umur <= 5) balita++;
+      if (umur >= 60) {
+        lansia++;
+        if (w.no_kk && kkCountMap[w.no_kk] === 1) lansiaTunggal++;
+      }
+      if (hub.includes("KEPALA") && (jk === "PEREMPUAN" || jk === "P")) {
+        pekka++;
+      }
+    });
+
+    document.getElementById('kmBalita').innerText = balita;
+    document.getElementById('kmLansia').innerText = lansia;
+    document.getElementById('kmLansiaTunggal').innerText = lansiaTunggal;
+    document.getElementById('kmPekka').innerText = pekka;
+
+    // Cek apakah ada penerima bansos aktif yang masuk daftar mutasi Meninggal / Pindah Keluar
+    const nikMutasiKeluar = new Set(
+      globalMutasi
+        .filter(m => m.jenis === "MENINGGAL" || m.jenis === "PINDAH KELUAR")
+        .map(m => String(m.nik || "").trim())
+    );
+    const perluVerif = globalBansos.filter(b => b.status_bansos === "AKTIF" && nikMutasiKeluar.has(String(b.nik || "").trim()));
+    const alertBox = document.getElementById('alertMutasiBansos');
+    if (perluVerif.length > 0) {
+      alertBox.style.display = 'flex';
+      const daftarNama = perluVerif.map(x => `${x.nama} (${x.program})`).join(", ");
+      document.getElementById('alertMutasiBansosText').innerText =
+        `Ditemukan ${perluVerif.length} penerima bantuan aktif yang telah dilaporkan Meninggal/Pindah oleh Dukuh: ${daftarNama}. Segera mutakhirkan di SIKS-NG/JKN.`;
+    } else {
+      alertBox.style.display = 'none';
+    }
+
+    renderTabelSasaranKerentanan();
+  }
+
+  function setFilterKerentanan(mode, btnEl) {
+    activeFilterKerentanan = mode;
+    document.querySelectorAll('.pill-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderTabelSasaranKerentanan();
+  }
+
+  function getDaftarSasaranKerentanan() {
+    const kkCountMap = {};
+    globalWarga.forEach(w => {
+      if (w.no_kk) kkCountMap[w.no_kk] = (kkCountMap[w.no_kk] || 0) + 1;
+    });
+
+    return globalWarga.filter(w => {
+      const umur = hitungUmur(w.tgl_lahir);
+      const jk = (w.jk || "").toUpperCase();
+      const hub = (w.hubungan || "").toUpperCase();
+      if (activeFilterKerentanan === "LANSIA_TUNGGAL") {
+        return umur >= 60 && w.no_kk && kkCountMap[w.no_kk] === 1;
+      } else if (activeFilterKerentanan === "PEKKA") {
+        return hub.includes("KEPALA") && (jk === "PEREMPUAN" || jk === "P");
+      } else if (activeFilterKerentanan === "BALITA") {
+        return umur >= 0 && umur <= 5;
+      } else if (activeFilterKerentanan === "LANSIA") {
+        return umur >= 60;
+      }
+      return false;
+    });
+  }
+
+  function renderTabelSasaranKerentanan() {
+    const tbody = document.getElementById('tbodySasaranKerentanan');
+    if (!tbody) return;
+    const list = getDaftarSasaranKerentanan();
+    tbody.innerHTML = "";
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" class="text-center text-muted py-3">Tidak ada data warga pada kategori filter ini.</td></tr>`;
+      return;
+    }
+    list.forEach((w, idx) => {
+      const umur = hitungUmur(w.tgl_lahir);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="text-center">${idx + 1}</td>
+        <td><span class="badge bg-light text-dark border">${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan}</span></td>
+        <td>${w.no_kk}</td>
+        <td>${w.nik}</td>
+        <td class="fw-bold text-nowrap">${w.nama}</td>
+        <td>${w.jk}</td>
+        <td class="text-nowrap">${umur >= 0 ? umur + ' th' : '-'}</td>
+        <td class="text-nowrap">RT ${w.rt} / RW ${w.rw}</td>
+        <td>${w.pekerjaan || '-'}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
   function saringSelectWarga() {
     const q = document.getElementById('filterDropdownWarga').value.toLowerCase();
     const sel = document.getElementById('pilihWargaMutasi');
@@ -2026,7 +3603,7 @@
 
   async function loadData(showNotif) {
     if (!currentSession) return;
-    if (showNotif) showLoader("Menyegarkan Data...");
+    if (showNotif) showLoader("Menyegarkan Data SIDUK...");
     try {
       const filterPadukuhan = currentSession.isAdmin
         ? document.getElementById('adminFilterPadukuhan').value
@@ -2043,6 +3620,9 @@
       globalMutasi = res.mutasi || [];
       globalSuratKeluar = res.suratKeluar || [];
       globalSuratMasuk = res.suratMasuk || [];
+      globalBansos = res.bansosKamituwa || [];
+      globalSosbud = res.sosbudKamituwa || [];
+      globalLayananKm = res.layananKamituwa || [];
 
       document.getElementById('statWarga').innerText = res.totalWarga;
       document.getElementById('statKK').innerText = res.totalKK;
@@ -2059,6 +3639,8 @@
       document.getElementById('skNomor').value = `${res.nextNomorUrut || '001'}/${prefixSurat}/${romawi}/${tahun}`;
 
       hitungRekapBeranda(globalWarga, res.rekapPadukuhan);
+      hitungKerentananKamituwa();
+      saringSelectWargaBansos();
 
       const tbody = document.getElementById('tbodyWarga');
       tbody.innerHTML = "";
@@ -2127,6 +3709,76 @@
         `;
         tbodySM.appendChild(tr);
       });
+
+      // Render Tabel Khusus Kamituwa
+      const tbodyBansos = document.getElementById('tbodyKamituwaBansos');
+      if (tbodyBansos) {
+        tbodyBansos.innerHTML = globalBansos.length === 0
+          ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data penerima bansos yang ditandai.</td></tr>`
+          : globalBansos.map((b, i) => `
+            <tr>
+              <td class="text-center">${i + 1}</td>
+              <td><span class="badge bg-light text-dark border">${b.padukuhan === 'MENDIR0' ? 'MENDIRO' : b.padukuhan}</span></td>
+              <td>${b.nik}</td>
+              <td class="fw-bold text-nowrap">${b.nama}</td>
+              <td><span class="badge bg-success">${b.program}</span></td>
+              <td><span class="badge ${b.status_bansos === 'AKTIF' ? 'bg-primary' : 'bg-secondary'}">${b.status_bansos}</span></td>
+              <td>${b.keterangan || '-'}</td>
+            </tr>
+          `).join('');
+      }
+
+      const tbodySb = document.getElementById('tbodySosbud');
+      if (tbodySb) {
+        tbodySb.innerHTML = globalSosbud.length === 0
+          ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data lembaga sosial & budaya.</td></tr>`
+          : globalSosbud.map((sb, i) => `
+            <tr>
+              <td class="text-center">${i + 1}</td>
+              <td><span class="badge bg-light text-dark border">${sb.padukuhan === 'MENDIR0' ? 'MENDIRO' : sb.padukuhan}</span></td>
+              <td><span class="badge bg-info text-dark">${sb.kategori}</span></td>
+              <td class="fw-bold">${sb.nama_lembaga}</td>
+              <td>${sb.ketua}</td>
+              <td class="text-center">${sb.jumlah_anggota}</td>
+              <td>${sb.keterangan || '-'}</td>
+            </tr>
+          `).join('');
+      }
+
+      const tbodyLk = document.getElementById('tbodyLayananKamituwa');
+      if (tbodyLk) {
+        tbodyLk.innerHTML = globalLayananKm.length === 0
+          ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada riwayat layanan kesejahteraan.</td></tr>`
+          : globalLayananKm.map((lk, i) => `
+            <tr>
+              <td class="text-center">${i + 1}</td>
+              <td class="text-nowrap">${lk.tanggal}</td>
+              <td><span class="badge bg-light text-dark border">${lk.padukuhan === 'MENDIR0' ? 'MENDIRO' : lk.padukuhan}</span></td>
+              <td><span class="badge bg-warning text-dark">${lk.jenis_layanan}</span></td>
+              <td class="fw-bold">${lk.nama_pemohon}</td>
+              <td>${lk.nik || '-'}</td>
+              <td>${lk.keterangan || '-'}</td>
+            </tr>
+          `).join('');
+      }
+
+      const tbodyMatiKm = document.getElementById('tbodyLogKematianKamituwa');
+      if (tbodyMatiKm) {
+        const listMati = globalMutasi.filter(m => m.jenis === "MENINGGAL");
+        tbodyMatiKm.innerHTML = listMati.length === 0
+          ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada catatan kematian warga.</td></tr>`
+          : listMati.map((m, i) => `
+            <tr>
+              <td class="text-center">${i + 1}</td>
+              <td><span class="badge bg-light text-dark border">${m.padukuhan === 'MENDIR0' ? 'MENDIRO' : m.padukuhan}</span></td>
+              <td class="text-nowrap">${m.tgl}</td>
+              <td class="fw-bold">${m.nama}</td>
+              <td>${m.nik}</td>
+              <td>${m.alamat}</td>
+              <td>${m.ket || '-'}</td>
+            </tr>
+          `).join('');
+      }
     } catch (err) {
       if (showNotif) hideLoader();
       console.error("Gagal memuat data:", err);
@@ -2161,7 +3813,7 @@
       <head><meta charset="UTF-8"></head>
       <body>
         <h3>${judulLaporan} - WILAYAH ${wilayahLabel}</h3>
-        <p>Kalurahan Gulurejo, Kapanewon Lendah | Dicetak: ${tglFile}</p>
+        <p>SIDUK Kalurahan Gulurejo, Kapanewon Lendah, Kab. Kulon Progo | Dicetak: ${tglFile}</p>
         <table border="1">
           <thead>
             <tr style="background-color:#1e3c72; color:#ffffff; font-weight:bold;">
@@ -2275,6 +3927,57 @@
 
     downloadFileExcel("AGENDA SURAT MASUK", headers, rows, "Agenda_Surat_Masuk");
   }
+
+  function eksporExcelBansos() {
+    if (!globalBansos || globalBansos.length === 0) {
+      alert("Belum ada data Bansos untuk diekspor!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Warga", "Program_Bantuan", "Status", "Keterangan"];
+    const rows = globalBansos.map((b, i) => [
+      i + 1, b.padukuhan === "MENDIR0" ? "MENDIRO" : b.padukuhan, b.no_kk, b.nik, b.nama, b.program, b.status_bansos, b.keterangan
+    ]);
+    downloadFileExcel("DATA PENERIMA BANTUAN SOSIAL (KAMITUWA)", headers, rows, "Data_Bansos_Kamituwa");
+  }
+
+  function eksporExcelSasaranKerentanan() {
+    const list = getDaftarSasaranKerentanan();
+    if (!list || list.length === 0) {
+      alert("Tidak ada data sasaran pada filter saat ini!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "JK", "Umur", "RT", "RW", "Pekerjaan"];
+    const rows = list.map((w, i) => [
+      i + 1, w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan, w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir), w.rt, w.rw, w.pekerjaan
+    ]);
+    downloadFileExcel(`DATA SASARAN KERENTANAN (${activeFilterKerentanan})`, headers, rows, `Sasaran_${activeFilterKerentanan}`);
+  }
+
+  function eksporExcelSosbud() {
+    if (!globalSosbud || globalSosbud.length === 0) {
+      alert("Belum ada data Sosial Budaya untuk diekspor!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Kelompok", "Ketua_PJ", "Jumlah_Anggota", "Keterangan_Register"];
+    const rows = globalSosbud.map((sb, i) => [
+      i + 1, sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan, sb.kategori, sb.nama_lembaga, sb.ketua, sb.jumlah_anggota, sb.keterangan
+    ]);
+    downloadFileExcel("DATA LEMBAGA SOSIAL & BUDAYA (KAMITUWA)", headers, rows, "Data_Sosbud_Kamituwa");
+  }
+
+  function eksporExcelLayananKamituwa() {
+    if (!globalLayananKm || globalLayananKm.length === 0) {
+      alert("Belum ada data Register Layanan Kesra untuk diekspor!");
+      return;
+    }
+    const headers = ["No", "Tanggal", "Padukuhan", "Jenis_Layanan", "Nama_Pemohon", "NIK", "Tujuan_Keterangan"];
+    const rows = globalLayananKm.map((lk, i) => [
+      i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
+    ]);
+    downloadFileExcel("REGISTER LAYANAN KESEJAHTERAAN (KAMITUWA)", headers, rows, "Register_Layanan_Kamituwa");
+  }
 </script>
 </body>
 </html>
+index.html
+Menampilkan index.html.
