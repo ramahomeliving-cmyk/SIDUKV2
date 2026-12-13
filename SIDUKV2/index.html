@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SIDUK - Sistem Informasi Kependudukan</title>
+  <meta name="theme-color" content="#0f294a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SIDUK">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-siduk.png">
+  <link rel="apple-touch-icon" href="./icon-siduk.png">
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -226,6 +234,22 @@
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
       transform: translateY(-1px);
       color: #ffffff;
+    }
+
+    .btn-install-pwa {
+      background: #eff6ff;
+      border: 1.5px dashed #2563eb;
+      color: #1e40af;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .btn-install-pwa:hover {
+      background: #dbeafe;
+      color: #1e3a8a;
     }
 
     .login-card-footer {
@@ -631,6 +655,20 @@
     .age-tile.age-produktif { background: linear-gradient(145deg, #f0fdf4, #dcfce7); border-color: #bbf7d0; }
     .age-tile.age-lansia { background: linear-gradient(145deg, #fff1f2, #ffe4e6); border-color: #fecdd3; }
 
+    /* PAGINATION TABEL WARGA */
+    .pagination-bar {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .upload-box {
       border: 2px dashed #93c5fd;
       background-color: #f8fafc;
@@ -822,6 +860,12 @@
         <i class="bi bi-box-arrow-in-right fs-5"></i>
         <span>Masuk ke SIDUK</span>
       </button>
+
+      <!-- Tombol Instal PWA Otomatis (Muncul jika browser mendukung install) -->
+      <button id="btnInstallPWA" type="button" class="btn btn-install-pwa w-100 mt-3 align-items-center justify-content-center gap-2" style="display:none;" onclick="installPWA()">
+        <i class="bi bi-phone-fill"></i>
+        <span>Instal Aplikasi SIDUK di HP</span>
+      </button>
     </div>
 
     <div class="login-card-footer">
@@ -936,7 +980,7 @@
     <!-- HALAMAN 1: BERANDA (DUKUH / ADMIN)         -->
     <!-- ========================================== -->
     <section id="page-home" class="app-page">
-      <!-- KARTU BARU: CEK & FILTER RENTANG USIA DINAMIS -->
+      <!-- CEK & FILTER RENTANG USIA DINAMIS -->
       <div class="content-card">
         <div class="d-flex justify-content-between align-items-center mb-1">
           <div class="section-title mb-0"><i class="bi bi-sliders text-primary"></i> Cek &amp; Filter Rentang Usia</div>
@@ -1857,7 +1901,7 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- HALAMAN 5: DATA WARGA AKTIF                -->
+    <!-- HALAMAN 5: DATA WARGA AKTIF (PAGINATION)   -->
     <!-- ========================================== -->
     <section id="page-data" class="app-page" style="display:none;">
       <div class="content-card">
@@ -1869,7 +1913,7 @@
         </div>
 
         <!-- Banner Info jika Filter Rentang Usia Aktif -->
-        <div id="bannerFilterUsiaTabel" class="alert alert-primary py-2 px-3 mb-2 d-flex justify-content-between align-items-center" style="display:none;">
+        <div id="bannerFilterUsiaTabel" class="alert alert-primary py-2 px-3 mb-2 justify-content-between align-items-center" style="display:none;">
           <span class="small fw-bold" id="teksFilterUsiaTabel"><i class="bi bi-funnel-fill"></i> Filter Usia Aktif</span>
           <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 fw-bold bg-white" onclick="resetFilterUsiaTabel()">Reset</button>
         </div>
@@ -1878,11 +1922,11 @@
           <div class="col-8">
             <div class="input-group input-group-sm">
               <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-              <input type="text" id="cariWarga" class="form-control" placeholder="Cari Nama, NIK, No. KK..." onkeyup="filterTabel()">
+              <input type="text" id="cariWarga" class="form-control" placeholder="Cari Nama, NIK, No. KK..." oninput="filterTabel(true)">
             </div>
           </div>
           <div class="col-4">
-            <select id="filterRT" class="form-select form-select-sm" onchange="filterTabel()">
+            <select id="filterRT" class="form-select form-select-sm" onchange="filterTabel(true)">
               <option value="">Semua RT</option>
             </select>
           </div>
@@ -1909,6 +1953,27 @@
             </thead>
             <tbody id="tbodyWarga"></tbody>
           </table>
+        </div>
+
+        <!-- Kontrol Pagination Ringan (25 / 50 / 100 Data per Halaman) -->
+        <div class="pagination-bar">
+          <div class="d-flex align-items-center gap-2">
+            <span class="small fw-semibold text-muted" id="infoPaginationWarga">Menampilkan 0–0 dari 0</span>
+            <select id="perPageWarga" class="form-select form-select-sm fw-bold" style="width:auto;" onchange="ubahLimitHalaman()">
+              <option value="25" selected>25 / hal</option>
+              <option value="50">50 / hal</option>
+              <option value="100">100 / hal</option>
+            </select>
+          </div>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" id="btnPrevWarga" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="gantiHalamanWarga(-1)">
+              <i class="bi bi-chevron-left"></i> Prev
+            </button>
+            <span class="small fw-bold px-2 text-dark" id="teksHalamanWarga">1 / 1</span>
+            <button type="button" id="btnNextWarga" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" onclick="gantiHalamanWarga(1)">
+              Next <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -1966,6 +2031,10 @@
 
   let currentSession = null;
   let globalWarga = [];
+  let filteredWargaList = [];
+  let wargaCurrentPage = 1;
+  let wargaPerPage = 25;
+
   let globalMutasi = [];
   let globalSuratKeluar = [];
   let globalSuratMasuk = [];
@@ -1977,6 +2046,32 @@
 
   // State Filter Rentang Usia Tabel Warga
   let tabelUsiaFilter = null; // { min, max, jk }
+
+  // Variabel PWA Install Prompt
+  let deferredInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btnInstall = document.getElementById("btnInstallPWA");
+    if (btnInstall) btnInstall.style.display = "flex";
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    const btnInstall = document.getElementById("btnInstallPWA");
+    if (btnInstall) btnInstall.style.display = "none";
+  });
+
+  async function installPWA() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      deferredInstallPrompt = null;
+      document.getElementById("btnInstallPWA").style.display = "none";
+    }
+  }
 
   const URUTAN_PADUKUHAN = [
     "KLIPUH", "BONOREJO", "KRAGILAN", "SUMURMULING", "GEGULU",
@@ -2137,7 +2232,7 @@
     resetFilterUsiaTabel();
     document.getElementById('cariWarga').value = "";
     document.getElementById('filterRT').value = rt;
-    filterTabel();
+    filterTabel(true);
     switchPage('data');
   }
 
@@ -2222,7 +2317,7 @@
     document.getElementById('teksFilterUsiaTabel').innerHTML =
       `<i class="bi bi-funnel-fill"></i> Filter Usia: ${maxTeks}${jkLabel}`;
 
-    filterTabel();
+    filterTabel(true);
     switchPage('data');
   }
 
@@ -2230,7 +2325,7 @@
     tabelUsiaFilter = null;
     const banner = document.getElementById('bannerFilterUsiaTabel');
     if (banner) banner.style.display = 'none';
-    filterTabel();
+    filterTabel(true);
   }
 
   function eksporExcelHasilUsia() {
@@ -2249,6 +2344,100 @@
       w.tempat_lahir, w.tgl_lahir, w.alamat, w.rt, w.rw, w.pekerjaan
     ]);
     downloadFileExcel(`DATA WARGA USIA ${minAge}-${maxAge} TAHUN`, headers, rows, `Warga_Usia_${minAge}_${maxAge}_Th`);
+  }
+
+  // ==========================================
+  // PAGINATION TABEL DATA WARGA (RINGAN DI HP)
+  // ==========================================
+  function filterTabel(resetPage) {
+    if (resetPage) wargaCurrentPage = 1;
+    const keyword = (document.getElementById('cariWarga').value || "").toLowerCase().trim();
+    const selectedRT = document.getElementById('filterRT').value;
+
+    filteredWargaList = globalWarga.filter(w => {
+      const matchRT = (selectedRT === "" || (w.rt || "") === selectedRT);
+      if (!matchRT) return false;
+
+      if (tabelUsiaFilter) {
+        const umur = hitungUmur(w.tgl_lahir);
+        if (umur < 0 || umur < tabelUsiaFilter.min || umur > tabelUsiaFilter.max) return false;
+        if (tabelUsiaFilter.jk && tabelUsiaFilter.jk !== "SEMUA") {
+          const jkCode = isLaki(w.jk) ? "L" : (isPerempuan(w.jk) ? "P" : "");
+          if (jkCode !== tabelUsiaFilter.jk) return false;
+        }
+      }
+
+      if (keyword !== "") {
+        const padLabel = w.padukuhan === "MENDIR0" ? "mendiro" : (w.padukuhan || "").toLowerCase();
+        const haystack = `${padLabel} ${w.no_kk} ${w.nik} ${w.nama} ${w.alamat} ${w.pekerjaan}`.toLowerCase();
+        if (!haystack.includes(keyword)) return false;
+      }
+
+      return true;
+    });
+
+    renderHalamanTabelWarga();
+  }
+
+  function renderHalamanTabelWarga() {
+    const tbody = document.getElementById('tbodyWarga');
+    tbody.innerHTML = "";
+
+    const total = filteredWargaList.length;
+    const totalPages = Math.max(1, Math.ceil(total / wargaPerPage));
+    if (wargaCurrentPage > totalPages) wargaCurrentPage = totalPages;
+    if (wargaCurrentPage < 1) wargaCurrentPage = 1;
+
+    const startIdx = (wargaCurrentPage - 1) * wargaPerPage;
+    const endIdx = Math.min(startIdx + wargaPerPage, total);
+    const slice = filteredWargaList.slice(startIdx, endIdx);
+
+    if (slice.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="13" class="text-center text-muted py-3">Tidak ada data penduduk yang cocok.</td></tr>`;
+    } else {
+      slice.forEach((w, idx) => {
+        const umur = hitungUmur(w.tgl_lahir);
+        const nomorUrut = startIdx + idx + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="text-center">${nomorUrut}</td>
+          <td><span class="badge bg-secondary">${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan}</span></td>
+          <td>${w.no_kk}</td>
+          <td>${w.nik}</td>
+          <td class="fw-bold text-nowrap">${w.nama}</td>
+          <td>${w.jk}</td>
+          <td class="text-nowrap">${umur >= 0 ? umur + ' th' : '-'}</td>
+          <td class="text-nowrap">${w.ttl}</td>
+          <td>${w.alamat}</td>
+          <td class="text-center">${w.rt}</td>
+          <td class="text-center">${w.rw}</td>
+          <td>${w.hubungan}</td>
+          <td>${w.pekerjaan}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const teksInfo = total === 0
+      ? "0 data"
+      : `${(startIdx + 1).toLocaleString('id-ID')}–${endIdx.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')}`;
+    document.getElementById('infoPaginationWarga').innerText = teksInfo;
+    document.getElementById('teksHalamanWarga').innerText = `${wargaCurrentPage} / ${totalPages}`;
+    document.getElementById('btnPrevWarga').disabled = (wargaCurrentPage <= 1);
+    document.getElementById('btnNextWarga').disabled = (wargaCurrentPage >= totalPages);
+  }
+
+  function gantiHalamanWarga(delta) {
+    wargaCurrentPage += delta;
+    renderHalamanTabelWarga();
+    const cardEl = document.getElementById('page-data');
+    if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function ubahLimitHalaman() {
+    wargaPerPage = parseInt(document.getElementById('perPageWarga').value, 10) || 25;
+    wargaCurrentPage = 1;
+    renderHalamanTabelWarga();
   }
 
   function getRomawiBulan(bulanInt) {
@@ -3011,7 +3200,7 @@
     const q = document.getElementById('filterDropdownWarga').value.toLowerCase();
     const sel = document.getElementById('pilihWargaMutasi');
     sel.innerHTML = "";
-    globalWarga.filter(w => w.nama.toLowerCase().includes(q) || w.nik.includes(q)).forEach(w => {
+    globalWarga.filter(w => w.nama.toLowerCase().includes(q) || w.nik.includes(q)).slice(0, 80).forEach(w => {
       const opt = document.createElement('option');
       opt.value = w.nik;
       opt.text = `${w.nama} (${w.nik}) — ${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan} RT ${w.rt}`;
@@ -3035,7 +3224,7 @@
   }
 
   function hitungRekapBeranda(wargaList, rekapPadukuhan) {
-    // 1. Rekap 10 Padukuhan (Anti-Meluber dengan Progress Bar & Klik Filter)
+    // 1. Rekap 10 Padukuhan
     if (currentSession && currentSession.isAdmin && rekapPadukuhan) {
       const padContainer = document.getElementById('rekapPadukuhanContainer');
       padContainer.innerHTML = "";
@@ -3218,7 +3407,6 @@
       globalSosbud = res.sosbudKamituwa || [];
       globalLayananKm = res.layananKamituwa || [];
 
-      // Hitung L/P secara akurat di frontend
       let hitungL = 0, hitungP = 0;
       globalWarga.forEach(w => {
         if (isLaki(w.jk)) hitungL++;
@@ -3261,31 +3449,8 @@
       hitungKerentananKamituwa();
       saringSelectWargaBansos();
 
-      const tbody = document.getElementById('tbodyWarga');
-      tbody.innerHTML = "";
-      globalWarga.forEach(w => {
-        const umur = hitungUmur(w.tgl_lahir);
-        const tr = document.createElement('tr');
-        tr.setAttribute('data-rt', w.rt || '');
-        tr.setAttribute('data-umur', umur);
-        tr.setAttribute('data-jk', isLaki(w.jk) ? 'L' : (isPerempuan(w.jk) ? 'P' : ''));
-        tr.innerHTML = `
-          <td class="text-center">${w.no}</td>
-          <td><span class="badge bg-secondary">${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan}</span></td>
-          <td>${w.no_kk}</td>
-          <td>${w.nik}</td>
-          <td class="fw-bold text-nowrap">${w.nama}</td>
-          <td>${w.jk}</td>
-          <td class="text-nowrap">${umur >= 0 ? umur + ' th' : '-'}</td>
-          <td class="text-nowrap">${w.ttl}</td>
-          <td>${w.alamat}</td>
-          <td class="text-center">${w.rt}</td>
-          <td class="text-center">${w.rw}</td>
-          <td>${w.hubungan}</td>
-          <td>${w.pekerjaan}</td>
-        `;
-        tbody.appendChild(tr);
-      });
+      // Render tabel warga dengan pagination (25 baris per halaman)
+      filterTabel(true);
 
       const selKK = document.getElementById('pilihKKLahir');
       selKK.innerHTML = '<option value="">-- Pilih Kepala Keluarga --</option>';
@@ -3408,32 +3573,6 @@
     }
   }
 
-  function filterTabel() {
-    const keyword = document.getElementById('cariWarga').value.toLowerCase();
-    const selectedRT = document.getElementById('filterRT').value;
-    const rows = document.querySelectorAll('#tbodyWarga tr');
-
-    rows.forEach(tr => {
-      const text = tr.innerText.toLowerCase();
-      const rowRT = tr.getAttribute('data-rt');
-      const rowUmur = parseInt(tr.getAttribute('data-umur') || "-1", 10);
-      const rowJK = tr.getAttribute('data-jk') || "";
-
-      const matchText = text.includes(keyword);
-      const matchRT = (selectedRT === "" || rowRT === selectedRT);
-
-      let matchUsia = true;
-      if (tabelUsiaFilter) {
-        matchUsia = (rowUmur >= 0 && rowUmur >= tabelUsiaFilter.min && rowUmur <= tabelUsiaFilter.max);
-        if (matchUsia && tabelUsiaFilter.jk && tabelUsiaFilter.jk !== "SEMUA") {
-          matchUsia = (rowJK === tabelUsiaFilter.jk);
-        }
-      }
-
-      tr.style.display = (matchText && matchRT && matchUsia) ? '' : 'none';
-    });
-  }
-
   // ==========================================
   // FITUR EKSPOR EXCEL (.XLS) LENGKAP
   // ==========================================
@@ -3478,34 +3617,14 @@
   }
 
   function eksporExcelWarga() {
-    if (!globalWarga || globalWarga.length === 0) {
-      alert("Belum ada data penduduk untuk diekspor!");
-      return;
-    }
-    const selectedRT = document.getElementById('filterRT').value;
-    const keyword = document.getElementById('cariWarga').value.toLowerCase().trim();
-
-    const filtered = globalWarga.filter(w => {
-      const matchRT = (selectedRT === "" || (w.rt || "") === selectedRT);
-      const teks = `${w.no_kk} ${w.nik} ${w.nama} ${w.alamat} ${w.pekerjaan}`.toLowerCase();
-      let matchUsia = true;
-      if (tabelUsiaFilter) {
-        const umur = hitungUmur(w.tgl_lahir);
-        matchUsia = (umur >= 0 && umur >= tabelUsiaFilter.min && umur <= tabelUsiaFilter.max);
-        if (matchUsia && tabelUsiaFilter.jk && tabelUsiaFilter.jk !== "SEMUA") {
-          matchUsia = (tabelUsiaFilter.jk === "L" ? isLaki(w.jk) : isPerempuan(w.jk));
-        }
-      }
-      return matchRT && matchUsia && (keyword === "" || teks.includes(keyword));
-    });
-
-    if (filtered.length === 0) {
+    if (!filteredWargaList || filteredWargaList.length === 0) {
       alert("Tidak ada data warga sesuai filter saat ini.");
       return;
     }
 
+    const selectedRT = document.getElementById('filterRT').value;
     const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Umur_Th", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Agama", "Status_Hubungan", "Jenis_Pekerjaan"];
-    const rows = filtered.map((w, i) => [
+    const rows = filteredWargaList.map((w, i) => [
       i + 1,
       w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
       w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir), w.tempat_lahir, w.tgl_lahir,
@@ -3620,6 +3739,16 @@
       i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
     ]);
     downloadFileExcel("REGISTER LAYANAN KESEJAHTERAAN (KAMITUWA)", headers, rows, "Register_Layanan_Kamituwa");
+  }
+
+  // Registrasi Service Worker PWA
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => console.log("SIDUK PWA aktif"))
+        .catch((err) => console.warn("SW gagal:", err));
+    });
   }
 </script>
 </body>
