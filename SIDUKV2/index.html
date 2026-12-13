@@ -328,7 +328,7 @@
       padding: 0 14px;
     }
 
-    /* KARTU STATISTIK ATAS YANG LEBIH BERKARAKTER */
+    /* KARTU STATISTIK ATAS */
     .stat-card {
       background: #ffffff;
       border: 1px solid rgba(226, 232, 240, 0.9);
@@ -442,6 +442,47 @@
       gap: 8px;
     }
 
+    /* FILTER DEMOGRAFI & USIA DINAMIS */
+    .age-preset-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .age-preset-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .age-preset-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .age-preset-chip:hover,
+    .age-preset-chip.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+    }
+
+    .age-result-banner {
+      background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
     /* KARTU REKAP 10 PADUKUHAN ANTI-MELUBER */
     .pad-tile {
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
@@ -529,6 +570,44 @@
       white-space: nowrap;
     }
 
+    /* KARTU REKAP RT SIMETRIS & INTERAKTIF */
+    .rt-tile {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      padding: 12px;
+      height: 100%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rt-tile:hover {
+      border-color: #6ee7b7;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.1);
+    }
+
+    .rt-title-nowrap {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #0f294a;
+      white-space: nowrap;
+    }
+
+    .rt-jiwa-badge {
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* KARTU KELOMPOK USIA BERWARNA */
     .age-tile {
       border-radius: 16px;
@@ -539,6 +618,12 @@
       justify-content: center;
       align-items: center;
       border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .age-tile:hover {
+      transform: translateY(-2px);
     }
 
     .age-tile.age-balita { background: linear-gradient(145deg, #eff6ff, #dbeafe); border-color: #bfdbfe; }
@@ -574,34 +659,6 @@
       font-size: 1.75rem;
       margin-bottom: 12px;
       box-shadow: 0 4px 10px rgba(29, 78, 216, 0.15);
-    }
-
-    .quick-action-btn {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 12px 4px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      height: 100%;
-    }
-
-    .quick-action-btn:active {
-      transform: scale(0.96);
-      background: #eff6ff;
-      border-color: #93c5fd;
-    }
-
-    .qa-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      margin-bottom: 6px;
     }
 
     .table-input input {
@@ -879,31 +936,72 @@
     <!-- HALAMAN 1: BERANDA (DUKUH / ADMIN)         -->
     <!-- ========================================== -->
     <section id="page-home" class="app-page">
+      <!-- KARTU BARU: CEK & FILTER RENTANG USIA DINAMIS -->
       <div class="content-card">
-        <div class="section-title mb-3"><i class="bi bi-grid-fill text-primary"></i> Layanan Cepat</div>
-        <div class="row g-2">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="section-title mb-0"><i class="bi bi-sliders text-primary"></i> Cek &amp; Filter Rentang Usia</div>
+          <span class="badge bg-primary-subtle text-primary rounded-pill" style="font-size:0.68rem;">Hitung Instan</span>
+        </div>
+        <p class="text-muted small mb-2">Pilih kategori cepat atau masukkan rentang umur bebas untuk melihat jumlah &amp; daftar nama warga.</p>
+
+        <!-- Preset Kategori Cepat -->
+        <div class="age-preset-scroll mb-3" id="agePresetChips">
+          <button type="button" class="age-preset-chip active" onclick="pilihPresetUsia(0, 2, this)">Baduta (0–2 th)</button>
+          <button type="button" class="age-preset-chip" onclick="pilihPresetUsia(0, 5, this)">Balita (0–5 th)</button>
+          <button type="button" class="age-preset-chip" onclick="pilihPresetUsia(7, 12, this)">Usia SD (7–12 th)</button>
+          <button type="button" class="age-preset-chip" onclick="pilihPresetUsia(13, 17, this)">Remaja (13–17 th)</button>
+          <button type="button" class="age-preset-chip" onclick="pilihPresetUsia(17, 120, this)">Pemilih (17+ th)</button>
+          <button type="button" class="age-preset-chip" onclick="pilihPresetUsia(60, 120, this)">Lansia (60+ th)</button>
+        </div>
+
+        <!-- Input Rentang Usia Custom -->
+        <div class="row g-2 mb-3">
           <div class="col-3">
-            <div class="quick-action-btn" onclick="switchPage('scan')">
-              <div class="qa-icon" style="background: #dbeafe; color: #1d4ed8;"><i class="bi bi-camera-fill"></i></div>
-              <div style="font-size: 0.72rem; font-weight: 700;">Scan KK</div>
-            </div>
+            <label class="form-label fw-bold text-muted mb-1" style="font-size:0.68rem;">Dari (Th)</label>
+            <input type="number" id="filterUsiaMin" min="0" max="120" value="0" class="form-control form-control-sm fw-bold text-center" oninput="hitungFilterUsiaDinamis(true)">
           </div>
           <div class="col-3">
-            <div class="quick-action-btn" onclick="bukaMutasiCepat('KELAHIRAN')">
-              <div class="qa-icon" style="background: #e0f2fe; color: #0284c7;"><i class="bi bi-emoji-smile-fill"></i></div>
-              <div style="font-size: 0.72rem; font-weight: 700;">Kelahiran</div>
-            </div>
+            <label class="form-label fw-bold text-muted mb-1" style="font-size:0.68rem;">Sampai (Th)</label>
+            <input type="number" id="filterUsiaMax" min="0" max="120" value="2" class="form-control form-control-sm fw-bold text-center" oninput="hitungFilterUsiaDinamis(true)">
           </div>
           <div class="col-3">
-            <div class="quick-action-btn" onclick="switchPage('surat')">
-              <div class="qa-icon" style="background: #e0e7ff; color: #4338ca;"><i class="bi bi-envelope-paper-fill"></i></div>
-              <div style="font-size: 0.72rem; font-weight: 700;">Agenda Surat</div>
-            </div>
+            <label class="form-label fw-bold text-muted mb-1" style="font-size:0.68rem;">Gender</label>
+            <select id="filterUsiaJK" class="form-select form-select-sm fw-semibold" onchange="hitungFilterUsiaDinamis(false)">
+              <option value="SEMUA">Semua</option>
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select>
           </div>
           <div class="col-3">
-            <div class="quick-action-btn" onclick="bukaMutasiCepat('PINDAH KELUAR')">
-              <div class="qa-icon" style="background: #fef3c7; color: #b45309;"><i class="bi bi-box-arrow-right"></i></div>
-              <div style="font-size: 0.72rem; font-weight: 700;">Pindah</div>
+            <label class="form-label fw-bold text-muted mb-1" style="font-size:0.68rem;">Wilayah RT</label>
+            <select id="filterUsiaRT" class="form-select form-select-sm fw-semibold" onchange="hitungFilterUsiaDinamis(false)">
+              <option value="">Semua</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kotak Hasil Instan -->
+        <div class="age-result-banner">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <div class="text-primary fw-bold" style="font-size:0.72rem;" id="hasilUsiaJudul">Usia 0 s/d 2 Tahun</div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-2 fw-bold text-dark lh-1" id="hasilUsiaTotal">0</span>
+                <span class="fw-bold text-muted small">Jiwa</span>
+              </div>
+              <div class="mt-1" style="font-size:0.74rem;">
+                <span class="fw-bold" style="color:#0284c7;"><i class="bi bi-gender-male"></i> L: <span id="hasilUsiaL">0</span></span>
+                <span class="mx-2 text-muted">•</span>
+                <span class="fw-bold text-danger"><i class="bi bi-gender-female"></i> P: <span id="hasilUsiaP">0</span></span>
+              </div>
+            </div>
+            <div class="d-flex flex-column gap-1">
+              <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold px-3" onclick="lihatDaftarHasilUsia()">
+                <i class="bi bi-list-ul"></i> Lihat Nama
+              </button>
+              <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold px-3 bg-white" onclick="eksporExcelHasilUsia()">
+                <i class="bi bi-file-earmark-excel-fill"></i> Unduh Excel
+              </button>
             </div>
           </div>
         </div>
@@ -920,7 +1018,10 @@
       </div>
 
       <div class="content-card">
-        <div class="section-title"><i class="bi bi-bar-chart-fill text-success"></i> Rekap Penduduk per RT</div>
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="section-title mb-0"><i class="bi bi-bar-chart-fill text-success"></i> Rekap Penduduk per RT</div>
+          <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:0.68rem;">Ketuk RT lihat warga</span>
+        </div>
         <p class="text-muted small mb-3">Sebaran otomatis berdasarkan data warga aktif wilayah terpilih.</p>
         <div id="rekapRTContainer" class="row g-2">
           <div class="col-12 text-muted small">Memuat rekap RT...</div>
@@ -929,10 +1030,10 @@
 
       <div class="content-card">
         <div class="section-title"><i class="bi bi-pie-chart-fill text-warning"></i> Kelompok Usia (Posyandu &amp; Lansia)</div>
-        <p class="text-muted small mb-3">Dihitung otomatis dari tanggal lahir warga aktif.</p>
+        <p class="text-muted small mb-3">Ketuk kartu kategori untuk langsung memfilter rentang usia di atas.</p>
         <div class="row g-2 text-center" id="rekapUsiaContainer">
           <div class="col-6 col-md-3">
-            <div class="age-tile age-balita">
+            <div class="age-tile age-balita" onclick="terapkanUsiaDariKartu(0, 5)">
               <div class="fw-bold text-dark lh-sm" style="font-size:0.82rem;">Balita</div>
               <div class="text-muted mb-1" style="font-size:0.7rem;">(0–5 th)</div>
               <div class="fs-4 fw-bold text-primary lh-1 my-1" id="usiaBalita">0</div>
@@ -940,7 +1041,7 @@
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="age-tile age-anak">
+            <div class="age-tile age-anak" onclick="terapkanUsiaDariKartu(6, 17)">
               <div class="fw-bold text-dark lh-sm" style="font-size:0.82rem;">Anak &amp; Remaja</div>
               <div class="text-muted mb-1" style="font-size:0.7rem;">(6–17 th)</div>
               <div class="fs-4 fw-bold text-info lh-1 my-1" id="usiaAnak">0</div>
@@ -948,7 +1049,7 @@
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="age-tile age-produktif">
+            <div class="age-tile age-produktif" onclick="terapkanUsiaDariKartu(18, 59)">
               <div class="fw-bold text-dark lh-sm" style="font-size:0.82rem;">Produktif</div>
               <div class="text-muted mb-1" style="font-size:0.7rem;">(18–59 th)</div>
               <div class="fs-4 fw-bold text-success lh-1 my-1" id="usiaProduktif">0</div>
@@ -956,7 +1057,7 @@
             </div>
           </div>
           <div class="col-6 col-md-3">
-            <div class="age-tile age-lansia">
+            <div class="age-tile age-lansia" onclick="terapkanUsiaDariKartu(60, 120)">
               <div class="fw-bold text-dark lh-sm" style="font-size:0.82rem;">Lansia</div>
               <div class="text-muted mb-1" style="font-size:0.7rem;">(60+ th)</div>
               <div class="fs-4 fw-bold text-danger lh-1 my-1" id="usiaLansia">0</div>
@@ -1766,6 +1867,13 @@
             <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
           </button>
         </div>
+
+        <!-- Banner Info jika Filter Rentang Usia Aktif -->
+        <div id="bannerFilterUsiaTabel" class="alert alert-primary py-2 px-3 mb-2 d-flex justify-content-between align-items-center" style="display:none;">
+          <span class="small fw-bold" id="teksFilterUsiaTabel"><i class="bi bi-funnel-fill"></i> Filter Usia Aktif</span>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 fw-bold bg-white" onclick="resetFilterUsiaTabel()">Reset</button>
+        </div>
+
         <div class="row g-2 mb-3">
           <div class="col-8">
             <div class="input-group input-group-sm">
@@ -1790,6 +1898,7 @@
                 <th>NIK</th>
                 <th>Nama Lengkap</th>
                 <th>L/P</th>
+                <th>Umur</th>
                 <th>Tempat, Tgl Lahir</th>
                 <th>Alamat</th>
                 <th class="text-center">RT</th>
@@ -1865,6 +1974,9 @@
   let globalLayananKm = [];
   let activeFilterKerentanan = "LANSIA_TUNGGAL";
   let modePendatang = false;
+
+  // State Filter Rentang Usia Tabel Warga
+  let tabelUsiaFilter = null; // { min, max, jk }
 
   const URUTAN_PADUKUHAN = [
     "KLIPUH", "BONOREJO", "KRAGILAN", "SUMURMULING", "GEGULU",
@@ -2021,6 +2133,124 @@
     }
   }
 
+  function bukaWargaFilterRT(rt) {
+    resetFilterUsiaTabel();
+    document.getElementById('cariWarga').value = "";
+    document.getElementById('filterRT').value = rt;
+    filterTabel();
+    switchPage('data');
+  }
+
+  // ==========================================
+  // LOGIKA FILTER RENTANG USIA DINAMIS
+  // ==========================================
+  function pilihPresetUsia(min, max, btnEl) {
+    document.querySelectorAll('.age-preset-chip').forEach(b => b.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    document.getElementById('filterUsiaMin').value = min;
+    document.getElementById('filterUsiaMax').value = max;
+    hitungFilterUsiaDinamis(false);
+  }
+
+  function terapkanUsiaDariKartu(min, max) {
+    document.querySelectorAll('.age-preset-chip').forEach(b => b.classList.remove('active'));
+    document.getElementById('filterUsiaMin').value = min;
+    document.getElementById('filterUsiaMax').value = max;
+    hitungFilterUsiaDinamis(false);
+    document.getElementById('filterUsiaMin').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function getFilteredWargaByUsia() {
+    const minVal = parseInt(document.getElementById('filterUsiaMin').value, 10);
+    const maxVal = parseInt(document.getElementById('filterUsiaMax').value, 10);
+    const minAge = isNaN(minVal) ? 0 : minVal;
+    const maxAge = isNaN(maxVal) ? 120 : maxVal;
+    const jkFilter = document.getElementById('filterUsiaJK').value;
+    const rtFilter = document.getElementById('filterUsiaRT').value;
+
+    return globalWarga.filter(w => {
+      const umur = hitungUmur(w.tgl_lahir);
+      if (umur < 0 || umur < minAge || umur > maxAge) return false;
+      if (jkFilter === "L" && !isLaki(w.jk)) return false;
+      if (jkFilter === "P" && !isPerempuan(w.jk)) return false;
+      if (rtFilter && (w.rt || "") !== rtFilter) return false;
+      return true;
+    });
+  }
+
+  function hitungFilterUsiaDinamis(clearPreset) {
+    if (clearPreset) {
+      document.querySelectorAll('.age-preset-chip').forEach(b => b.classList.remove('active'));
+    }
+    const minVal = parseInt(document.getElementById('filterUsiaMin').value, 10);
+    const maxVal = parseInt(document.getElementById('filterUsiaMax').value, 10);
+    const minAge = isNaN(minVal) ? 0 : minVal;
+    const maxAge = isNaN(maxVal) ? 120 : maxVal;
+    const rtFilter = document.getElementById('filterUsiaRT').value;
+
+    const list = getFilteredWargaByUsia();
+    let jmlL = 0, jmlP = 0;
+    list.forEach(w => {
+      if (isLaki(w.jk)) jmlL++;
+      else if (isPerempuan(w.jk)) jmlP++;
+    });
+
+    const rtLabel = rtFilter ? ` • RT ${rtFilter}` : "";
+    const maxTeks = maxAge >= 120 ? `${minAge}+ Tahun` : `${minAge} s/d ${maxAge} Tahun`;
+    document.getElementById('hasilUsiaJudul').innerText = `Usia ${maxTeks}${rtLabel}`;
+    document.getElementById('hasilUsiaTotal').innerText = list.length.toLocaleString('id-ID');
+    document.getElementById('hasilUsiaL').innerText = jmlL.toLocaleString('id-ID');
+    document.getElementById('hasilUsiaP').innerText = jmlP.toLocaleString('id-ID');
+  }
+
+  function lihatDaftarHasilUsia() {
+    const minVal = parseInt(document.getElementById('filterUsiaMin').value, 10);
+    const maxVal = parseInt(document.getElementById('filterUsiaMax').value, 10);
+    const minAge = isNaN(minVal) ? 0 : minVal;
+    const maxAge = isNaN(maxVal) ? 120 : maxVal;
+    const jkFilter = document.getElementById('filterUsiaJK').value;
+    const rtFilter = document.getElementById('filterUsiaRT').value;
+
+    tabelUsiaFilter = { min: minAge, max: maxAge, jk: jkFilter };
+    document.getElementById('cariWarga').value = "";
+    document.getElementById('filterRT').value = rtFilter;
+
+    const banner = document.getElementById('bannerFilterUsiaTabel');
+    banner.style.display = 'flex';
+    const jkLabel = jkFilter === "L" ? " • Laki-laki" : (jkFilter === "P" ? " • Perempuan" : "");
+    const maxTeks = maxAge >= 120 ? `${minAge}+ Tahun` : `${minAge}–${maxAge} Tahun`;
+    document.getElementById('teksFilterUsiaTabel').innerHTML =
+      `<i class="bi bi-funnel-fill"></i> Filter Usia: ${maxTeks}${jkLabel}`;
+
+    filterTabel();
+    switchPage('data');
+  }
+
+  function resetFilterUsiaTabel() {
+    tabelUsiaFilter = null;
+    const banner = document.getElementById('bannerFilterUsiaTabel');
+    if (banner) banner.style.display = 'none';
+    filterTabel();
+  }
+
+  function eksporExcelHasilUsia() {
+    const list = getFilteredWargaByUsia();
+    if (!list || list.length === 0) {
+      alert("Tidak ada data warga pada rentang usia tersebut!");
+      return;
+    }
+    const minAge = document.getElementById('filterUsiaMin').value || "0";
+    const maxAge = document.getElementById('filterUsiaMax').value || "120";
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "JK", "Umur_Th", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Pekerjaan"];
+    const rows = list.map((w, i) => [
+      i + 1,
+      w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+      w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir),
+      w.tempat_lahir, w.tgl_lahir, w.alamat, w.rt, w.rw, w.pekerjaan
+    ]);
+    downloadFileExcel(`DATA WARGA USIA ${minAge}-${maxAge} TAHUN`, headers, rows, `Warga_Usia_${minAge}_${maxAge}_Th`);
+  }
+
   function getRomawiBulan(bulanInt) {
     const romawi = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
     return romawi[bulanInt - 1] || "I";
@@ -2049,12 +2279,6 @@
       if (btnKm) btnKm.classList.add('active');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function bukaMutasiCepat(jenis) {
-    switchPage('mutasi');
-    document.getElementById('jenisMutasi').value = jenis;
-    gantiFormMutasi();
   }
 
   function showLoader(text) {
@@ -2887,8 +3111,10 @@
 
     const rtContainer = document.getElementById('rekapRTContainer');
     const filterRTSelect = document.getElementById('filterRT');
+    const filterUsiaRTSelect = document.getElementById('filterUsiaRT');
     rtContainer.innerHTML = "";
     filterRTSelect.innerHTML = '<option value="">Semua RT</option>';
+    filterUsiaRTSelect.innerHTML = '<option value="">Semua</option>';
 
     const sortedRT = Object.keys(rtMap).sort();
     if (sortedRT.length === 0) {
@@ -2903,24 +3129,31 @@
       opt.text = "RT " + rt;
       filterRTSelect.appendChild(opt);
 
+      const optUsia = document.createElement('option');
+      optUsia.value = rt;
+      optUsia.text = "RT " + rt;
+      filterUsiaRTSelect.appendChild(optUsia);
+
       const pctRT = Math.min(100, Math.round((rtMap[rt].total / totalSemuaRT) * 100));
       const col = document.createElement('div');
       col.className = "col-6 col-md-4";
       col.innerHTML = `
-        <div class="p-3 rounded-4 border bg-light h-100 d-flex flex-column justify-content-between">
-          <div class="d-flex justify-content-between align-items-start gap-1">
-            <div>
-              <div class="fw-bold text-dark" style="font-size:0.85rem;">RT ${rt}</div>
-              <small class="text-muted" style="font-size:0.72rem;">${rtMap[rt].kk.size} KK</small>
+        <div class="rt-tile" onclick="bukaWargaFilterRT('${rt}')" title="Ketuk untuk lihat daftar warga RT ${rt}">
+          <div>
+            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+              <span class="rt-title-nowrap">RT ${rt}</span>
+              <span class="rt-jiwa-badge">${rtMap[rt].total} Jiwa</span>
             </div>
-            <span class="badge bg-primary rounded-pill px-2 py-1">${rtMap[rt].total} Jiwa</span>
+            <small class="text-muted d-block" style="font-size:0.72rem;">${rtMap[rt].kk.size} KK</small>
           </div>
-          <div class="my-2" style="height:4px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
-            <div style="width:${pctRT}%; height:100%; background:#10b981;"></div>
-          </div>
-          <div class="d-flex align-items-center justify-content-between" style="font-size:0.72rem;">
-            <span class="fw-semibold" style="color:#0284c7;">L: ${rtMap[rt].l}</span>
-            <span class="fw-semibold text-danger">P: ${rtMap[rt].p}</span>
+          <div>
+            <div class="my-2" style="height:4px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+              <div style="width:${pctRT}%; height:100%; background:#10b981;"></div>
+            </div>
+            <div class="d-flex align-items-center justify-content-between" style="font-size:0.72rem;">
+              <span class="fw-semibold" style="color:#0284c7;">L: ${rtMap[rt].l}</span>
+              <span class="fw-semibold text-danger">P: ${rtMap[rt].p}</span>
+            </div>
           </div>
         </div>
       `;
@@ -2985,7 +3218,7 @@
       globalSosbud = res.sosbudKamituwa || [];
       globalLayananKm = res.layananKamituwa || [];
 
-      // Hitung L/P secara akurat di frontend (mengenali L/P/LAKI-LAKI/PEREMPUAN)
+      // Hitung L/P secara akurat di frontend
       let hitungL = 0, hitungP = 0;
       globalWarga.forEach(w => {
         if (isLaki(w.jk)) hitungL++;
@@ -3024,14 +3257,18 @@
       document.getElementById('skNomor').value = `${res.nextNomorUrut || '001'}/${prefixSurat}/${romawi}/${tahun}`;
 
       hitungRekapBeranda(globalWarga, res.rekapPadukuhan);
+      hitungFilterUsiaDinamis(false);
       hitungKerentananKamituwa();
       saringSelectWargaBansos();
 
       const tbody = document.getElementById('tbodyWarga');
       tbody.innerHTML = "";
       globalWarga.forEach(w => {
+        const umur = hitungUmur(w.tgl_lahir);
         const tr = document.createElement('tr');
         tr.setAttribute('data-rt', w.rt || '');
+        tr.setAttribute('data-umur', umur);
+        tr.setAttribute('data-jk', isLaki(w.jk) ? 'L' : (isPerempuan(w.jk) ? 'P' : ''));
         tr.innerHTML = `
           <td class="text-center">${w.no}</td>
           <td><span class="badge bg-secondary">${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan}</span></td>
@@ -3039,6 +3276,7 @@
           <td>${w.nik}</td>
           <td class="fw-bold text-nowrap">${w.nama}</td>
           <td>${w.jk}</td>
+          <td class="text-nowrap">${umur >= 0 ? umur + ' th' : '-'}</td>
           <td class="text-nowrap">${w.ttl}</td>
           <td>${w.alamat}</td>
           <td class="text-center">${w.rt}</td>
@@ -3174,12 +3412,25 @@
     const keyword = document.getElementById('cariWarga').value.toLowerCase();
     const selectedRT = document.getElementById('filterRT').value;
     const rows = document.querySelectorAll('#tbodyWarga tr');
+
     rows.forEach(tr => {
       const text = tr.innerText.toLowerCase();
       const rowRT = tr.getAttribute('data-rt');
+      const rowUmur = parseInt(tr.getAttribute('data-umur') || "-1", 10);
+      const rowJK = tr.getAttribute('data-jk') || "";
+
       const matchText = text.includes(keyword);
       const matchRT = (selectedRT === "" || rowRT === selectedRT);
-      tr.style.display = (matchText && matchRT) ? '' : 'none';
+
+      let matchUsia = true;
+      if (tabelUsiaFilter) {
+        matchUsia = (rowUmur >= 0 && rowUmur >= tabelUsiaFilter.min && rowUmur <= tabelUsiaFilter.max);
+        if (matchUsia && tabelUsiaFilter.jk && tabelUsiaFilter.jk !== "SEMUA") {
+          matchUsia = (rowJK === tabelUsiaFilter.jk);
+        }
+      }
+
+      tr.style.display = (matchText && matchRT && matchUsia) ? '' : 'none';
     });
   }
 
@@ -3237,7 +3488,15 @@
     const filtered = globalWarga.filter(w => {
       const matchRT = (selectedRT === "" || (w.rt || "") === selectedRT);
       const teks = `${w.no_kk} ${w.nik} ${w.nama} ${w.alamat} ${w.pekerjaan}`.toLowerCase();
-      return matchRT && (keyword === "" || teks.includes(keyword));
+      let matchUsia = true;
+      if (tabelUsiaFilter) {
+        const umur = hitungUmur(w.tgl_lahir);
+        matchUsia = (umur >= 0 && umur >= tabelUsiaFilter.min && umur <= tabelUsiaFilter.max);
+        if (matchUsia && tabelUsiaFilter.jk && tabelUsiaFilter.jk !== "SEMUA") {
+          matchUsia = (tabelUsiaFilter.jk === "L" ? isLaki(w.jk) : isPerempuan(w.jk));
+        }
+      }
+      return matchRT && matchUsia && (keyword === "" || teks.includes(keyword));
     });
 
     if (filtered.length === 0) {
@@ -3245,15 +3504,17 @@
       return;
     }
 
-    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Agama", "Status_Hubungan", "Jenis_Pekerjaan"];
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Umur_Th", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Agama", "Status_Hubungan", "Jenis_Pekerjaan"];
     const rows = filtered.map((w, i) => [
       i + 1,
       w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
-      w.no_kk, w.nik, w.nama, w.jk, w.tempat_lahir, w.tgl_lahir,
+      w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir), w.tempat_lahir, w.tgl_lahir,
       w.alamat, w.rt, w.rw, w.agama, w.hubungan, w.pekerjaan
     ]);
 
-    const suffix = selectedRT ? `Data_Penduduk_RT_${selectedRT}` : "Data_Penduduk";
+    const suffix = tabelUsiaFilter
+      ? `Data_Penduduk_Usia_${tabelUsiaFilter.min}_${tabelUsiaFilter.max}`
+      : (selectedRT ? `Data_Penduduk_RT_${selectedRT}` : "Data_Penduduk");
     downloadFileExcel("DATA PENDUDUK AKTIF", headers, rows, suffix);
   }
 
