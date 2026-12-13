@@ -787,6 +787,117 @@
       font-weight: 700;
       padding: 5px 12px;
     }
+
+    /* ========================================== */
+    /* AREA CETAK PDF KERTAS F4 (215mm x 330mm)   */
+    /* ========================================== */
+    #printAreaF4 {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        /* Ukuran F4 / Folio Indonesia: 330mm (Lebar Landscape) x 215mm (Tinggi) */
+        size: 330mm 215mm;
+        margin: 10mm 10mm 12mm 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #000000 !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      #loginScreen,
+      #mainApp,
+      #loader {
+        display: none !important;
+      }
+
+      #printAreaF4 {
+        display: block !important;
+        width: 100%;
+      }
+
+      .print-kop {
+        text-align: center;
+        border-bottom: 2.5px double #000000;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+
+      .print-kop h4 {
+        font-size: 13pt;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 0.4px;
+      }
+
+      .print-kop h5 {
+        font-size: 11pt;
+        font-weight: 700;
+        margin: 2px 0;
+      }
+
+      .print-kop p {
+        font-size: 8.5pt;
+        margin: 0;
+      }
+
+      .print-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 8.5pt;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+
+      .print-table-f4 {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 7.8pt;
+      }
+
+      .print-table-f4 thead {
+        display: table-header-group;
+      }
+
+      .print-table-f4 tr {
+        page-break-inside: avoid;
+      }
+
+      .print-table-f4 th,
+      .print-table-f4 td {
+        border: 1px solid #000000;
+        padding: 3.5px 4px;
+        vertical-align: middle;
+        color: #000000;
+      }
+
+      .print-table-f4 th {
+        background-color: #e2e8f0 !important;
+        font-weight: 700;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .print-ttd {
+        margin-top: 14px;
+        display: flex;
+        justify-content: flex-end;
+        page-break-inside: avoid;
+      }
+
+      .print-ttd-box {
+        width: 240px;
+        text-align: center;
+        font-size: 9pt;
+      }
+    }
   </style>
 </head>
 <body>
@@ -796,6 +907,11 @@
   <h6 class="mt-3 fw-bold" id="loaderText">Memproses Data...</h6>
   <p class="small text-white-50 mb-0">Mohon tunggu sebentar</p>
 </div>
+
+<!-- ========================================== -->
+<!-- WADAH CETAK PDF F4 (215mm x 330mm)         -->
+<!-- ========================================== -->
+<div id="printAreaF4"></div>
 
 <!-- ========================================== -->
 <!-- LAYAR LOGIN PIN PADUKUHAN / KALURAHAN      -->
@@ -861,7 +977,7 @@
         <span>Masuk ke SIDUK</span>
       </button>
 
-      <!-- Tombol Instal PWA Otomatis (Muncul jika browser mendukung install) -->
+      <!-- Tombol Instal PWA Otomatis -->
       <button id="btnInstallPWA" type="button" class="btn btn-install-pwa w-100 mt-3 align-items-center justify-content-center gap-2" style="display:none;" onclick="installPWA()">
         <i class="bi bi-phone-fill"></i>
         <span>Instal Aplikasi SIDUK di HP</span>
@@ -1043,9 +1159,14 @@
               <button type="button" class="btn btn-primary btn-sm rounded-pill fw-bold px-3" onclick="lihatDaftarHasilUsia()">
                 <i class="bi bi-list-ul"></i> Lihat Nama
               </button>
-              <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold px-3 bg-white" onclick="eksporExcelHasilUsia()">
-                <i class="bi bi-file-earmark-excel-fill"></i> Unduh Excel
-              </button>
+              <div class="d-flex gap-1">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold px-2 bg-white" onclick="eksporExcelHasilUsia()">
+                  <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill fw-bold px-2 bg-white" onclick="printPDFHasilUsia()">
+                  <i class="bi bi-printer-fill"></i> PDF F4
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1207,9 +1328,14 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <span class="small fw-bold text-muted">Daftar Penerima Bantuan Sosial Terdaftar</span>
-          <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
-            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel Bansos
-          </button>
+          <div class="d-flex gap-1">
+            <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFBansos()">
+              <i class="bi bi-printer-fill"></i> Print PDF (F4)
+            </button>
+          </div>
         </div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover table-sm align-middle mb-0">
@@ -1232,9 +1358,14 @@
       <div class="content-card">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <div class="section-title mb-0"><i class="bi bi-funnel-fill text-primary"></i> Daftar Sasaran Terpilah (Otomatis)</div>
-          <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSasaranKerentanan()">
-            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Sasaran
-          </button>
+          <div class="d-flex gap-1">
+            <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSasaranKerentanan()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSasaranKerentanan()">
+              <i class="bi bi-printer-fill"></i> Print PDF (F4)
+            </button>
+          </div>
         </div>
         <div class="d-flex flex-wrap gap-1 mb-3">
           <button class="btn btn-outline-primary pill-filter-btn active" onclick="setFilterKerentanan('LANSIA_TUNGGAL', this)">Lansia Tunggal</button>
@@ -1326,9 +1457,14 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <span class="small fw-bold text-muted">Direktori Lembaga Sosial, Keagamaan &amp; Kebudayaan</span>
-          <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
-            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel Sosbud
-          </button>
+          <div class="d-flex gap-1">
+            <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSosbud()">
+              <i class="bi bi-printer-fill"></i> Print PDF (F4)
+            </button>
+          </div>
         </div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover table-sm align-middle mb-0">
@@ -1412,9 +1548,14 @@
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <span class="small fw-bold text-muted">Riwayat Register Layanan Kesejahteraan</span>
-          <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelLayananKamituwa()">
-            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel Register
-          </button>
+          <div class="d-flex gap-1">
+            <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelLayananKamituwa()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFLayananKamituwa()">
+              <i class="bi bi-printer-fill"></i> Print PDF (F4)
+            </button>
+          </div>
         </div>
         <div class="table-responsive">
           <table class="table table-bordered table-hover table-sm align-middle mb-0">
@@ -1728,6 +1869,9 @@
             <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelMutasi()">
               <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
             </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFMutasi()">
+              <i class="bi bi-printer-fill"></i> Print PDF (F4)
+            </button>
           </div>
         </div>
         <div class="table-responsive">
@@ -1813,11 +1957,16 @@
               </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <span class="small fw-bold text-muted">Daftar Agenda Surat Keluar</span>
-              <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSuratKeluar()">
-                <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Surat Keluar
-              </button>
+              <div class="d-flex gap-1">
+                <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSuratKeluar()">
+                  <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+                </button>
+                <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSuratKeluar()">
+                  <i class="bi bi-printer-fill"></i> Print PDF (F4)
+                </button>
+              </div>
             </div>
             <div class="table-responsive">
               <table class="table table-bordered table-hover table-sm align-middle mb-0">
@@ -1873,11 +2022,16 @@
               </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <span class="small fw-bold text-muted">Daftar Agenda Surat Masuk</span>
-              <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSuratMasuk()">
-                <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Surat Masuk
-              </button>
+              <div class="d-flex gap-1">
+                <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSuratMasuk()">
+                  <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+                </button>
+                <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSuratMasuk()">
+                  <i class="bi bi-printer-fill"></i> Print PDF (F4)
+                </button>
+              </div>
             </div>
             <div class="table-responsive">
               <table class="table table-bordered table-hover table-sm align-middle mb-0">
@@ -1907,9 +2061,14 @@
       <div class="content-card">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <div class="section-title mb-0"><i class="bi bi-person-lines-fill text-primary"></i> Daftar Penduduk Aktif</div>
-          <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="eksporExcelWarga()">
-            <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
-          </button>
+          <div class="d-flex align-items-center gap-1 flex-wrap">
+            <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="eksporExcelWarga()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold shadow-sm" onclick="printPDFWarga()">
+              <i class="bi bi-printer-fill"></i> Print PDF (F4)
+            </button>
+          </div>
         </div>
 
         <!-- Banner Info jika Filter Rentang Usia Aktif -->
@@ -2045,7 +2204,7 @@
   let modePendatang = false;
 
   // State Filter Rentang Usia Tabel Warga
-  let tabelUsiaFilter = null; // { min, max, jk }
+  let tabelUsiaFilter = null;
 
   // Variabel PWA Install Prompt
   let deferredInstallPrompt = null;
@@ -2344,6 +2503,30 @@
       w.tempat_lahir, w.tgl_lahir, w.alamat, w.rt, w.rw, w.pekerjaan
     ]);
     downloadFileExcel(`DATA WARGA USIA ${minAge}-${maxAge} TAHUN`, headers, rows, `Warga_Usia_${minAge}_${maxAge}_Th`);
+  }
+
+  function printPDFHasilUsia() {
+    const list = getFilteredWargaByUsia();
+    if (!list || list.length === 0) {
+      alert("Tidak ada data warga pada rentang usia tersebut!");
+      return;
+    }
+    const minAge = document.getElementById('filterUsiaMin').value || "0";
+    const maxAge = document.getElementById('filterUsiaMax').value || "120";
+    const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Lengkap", "L/P", "Umur", "Tempat, Tgl Lahir", "Alamat", "RT", "RW", "Pekerjaan"];
+    const rows = list.map((w, i) => {
+      const umur = hitungUmur(w.tgl_lahir);
+      return [
+        i + 1,
+        w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+        w.no_kk, w.nik, w.nama,
+        isLaki(w.jk) ? "L" : (isPerempuan(w.jk) ? "P" : w.jk),
+        umur >= 0 ? umur + " th" : "-",
+        w.ttl || `${w.tempat_lahir || "-"}, ${w.tgl_lahir || "-"}`,
+        w.alamat, w.rt, w.rw, w.pekerjaan
+      ];
+    });
+    cetakLaporanPDFF4(`DAFTAR PENDUDUK USIA ${minAge} S/D ${maxAge} TAHUN`, headers, rows);
   }
 
   // ==========================================
@@ -3224,7 +3407,6 @@
   }
 
   function hitungRekapBeranda(wargaList, rekapPadukuhan) {
-    // 1. Rekap 10 Padukuhan
     if (currentSession && currentSession.isAdmin && rekapPadukuhan) {
       const padContainer = document.getElementById('rekapPadukuhanContainer');
       padContainer.innerHTML = "";
@@ -3264,7 +3446,6 @@
       });
     }
 
-    // 2. Rekap RT & Kelompok Usia
     const rtMap = {};
     let balita = 0, anak = 0, produktif = 0, lansia = 0, terhitungUsia = 0;
 
@@ -3449,7 +3630,6 @@
       hitungKerentananKamituwa();
       saringSelectWargaBansos();
 
-      // Render tabel warga dengan pagination (25 baris per halaman)
       filterTabel(true);
 
       const selKK = document.getElementById('pilihKKLahir');
@@ -3571,6 +3751,220 @@
       console.error("Gagal memuat data:", err);
       if (showNotif) alert("Gagal memuat data: " + err.message);
     }
+  }
+
+  // ==========================================
+  // FITUR PRINT PDF UKURAN KERTAS F4 (215x330mm)
+  // ==========================================
+  function escapeHtml(text) {
+    return String(text ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function cetakLaporanPDFF4(judulLaporan, headers, rowsData) {
+    const filterAdm = document.getElementById('adminFilterPadukuhan').value;
+    const wilayahRaw = currentSession.isAdmin
+      ? filterAdm
+      : currentSession.padukuhan;
+    const wilayahLabel = wilayahRaw === "MENDIR0" ? "MENDIRO" : wilayahRaw;
+    const subWilayah = wilayahLabel === "SEMUA"
+      ? "SELURUH WILAYAH (10 PADUKUHAN)"
+      : (wilayahLabel === "KAMITUWA" ? "URUSAN KESEJAHTERAAN RAKYAT" : `PADUKUHAN ${wilayahLabel}`);
+
+    const now = new Date();
+    const bulanIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const tglCetak = `${now.getDate()} ${bulanIndo[now.getMonth()]} ${now.getFullYear()}`;
+
+    const jabatanTTD = (currentSession.padukuhan === "KAMITUWA")
+      ? "Kamituwa Kalurahan Gulurejo"
+      : (currentSession.isAdmin && wilayahLabel === "SEMUA"
+          ? "Pemerintah Kalurahan Gulurejo"
+          : `Dukuh ${wilayahLabel.charAt(0) + wilayahLabel.slice(1).toLowerCase()}`);
+
+    const theadHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join("");
+    const tbodyHtml = rowsData.map(row => {
+      const tds = row.map((cell, idx) => {
+        const isCenter = idx === 0 || hIsShortCenter(headers[idx]);
+        return `<td style="${isCenter ? 'text-align:center;' : ''}">${escapeHtml(cell)}</td>`;
+      }).join("");
+      return `<tr>${tds}</tr>`;
+    }).join("");
+
+    const printArea = document.getElementById('printAreaF4');
+    printArea.innerHTML = `
+      <div class="print-kop">
+        <h4>PEMERINTAH KABUPATEN KULON PROGO</h4>
+        <h4>KAPANEWON LENDAH • KALURAHAN GULUREJO</h4>
+        <h5>${escapeHtml(judulLaporan)} — ${escapeHtml(subWilayah)}</h5>
+        <p>Alamat: Kalurahan Gulurejo, Kapanewon Lendah, Kabupaten Kulon Progo, D.I. Yogyakarta</p>
+      </div>
+      <div class="print-meta">
+        <span>Total Data: ${rowsData.length.toLocaleString('id-ID')} Baris | Ukuran Kertas: F4 (215 × 330 mm)</span>
+        <span>Dicetak melalui SIDUK pada: ${tglCetak}</span>
+      </div>
+      <table class="print-table-f4">
+        <thead><tr>${theadHtml}</tr></thead>
+        <tbody>${tbodyHtml}</tbody>
+      </table>
+      <div class="print-ttd">
+        <div class="print-ttd-box">
+          <div>Gulurejo, ${tglCetak}</div>
+          <div>${escapeHtml(jabatanTTD)}</div>
+          <div style="height: 54px;"></div>
+          <div><strong>( ........................................ )</strong></div>
+        </div>
+      </div>
+    `;
+
+    const prevTitle = document.title;
+    document.title = `${judulLaporan.replace(/\s+/g, "_")}_${wilayahLabel}_F4`;
+    window.print();
+    document.title = prevTitle;
+  }
+
+  function hIsShortCenter(headerText) {
+    const h = String(headerText || "").toUpperCase();
+    return h === "NO" || h === "L/P" || h === "JK" || h === "RT" || h === "RW" || h === "UMUR" || h === "AGENDA" || h === "ANGGOTA";
+  }
+
+  function printPDFWarga() {
+    if (!filteredWargaList || filteredWargaList.length === 0) {
+      alert("Tidak ada data warga sesuai filter saat ini.");
+      return;
+    }
+
+    const selectedRT = document.getElementById('filterRT').value;
+    let judul = "DAFTAR PENDUDUK AKTIF";
+    if (tabelUsiaFilter) {
+      judul += ` (USIA ${tabelUsiaFilter.min}–${tabelUsiaFilter.max} TAHUN)`;
+    }
+    if (selectedRT) {
+      judul += ` — RT ${selectedRT}`;
+    }
+
+    const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Lengkap", "L/P", "Umur", "Tempat, Tgl Lahir", "Alamat", "RT", "RW", "Hubungan", "Pekerjaan"];
+    const rows = filteredWargaList.map((w, i) => {
+      const umur = hitungUmur(w.tgl_lahir);
+      return [
+        i + 1,
+        w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+        w.no_kk,
+        w.nik,
+        w.nama,
+        isLaki(w.jk) ? "L" : (isPerempuan(w.jk) ? "P" : w.jk),
+        umur >= 0 ? umur + " th" : "-",
+        w.ttl || `${w.tempat_lahir || "-"}, ${w.tgl_lahir || "-"}`,
+        w.alamat,
+        w.rt,
+        w.rw,
+        w.hubungan,
+        w.pekerjaan
+      ];
+    });
+
+    cetakLaporanPDFF4(judul, headers, rows);
+  }
+
+  function printPDFMutasi() {
+    if (!globalMutasi || globalMutasi.length === 0) {
+      alert("Belum ada catatan mutasi untuk dicetak!");
+      return;
+    }
+    const pilihJenis = document.getElementById('filterJenisMutasiEkspor').value;
+    const targetJenis = (pilihJenis === "KEMATIAN") ? "MENINGGAL" : pilihJenis;
+    const filtered = globalMutasi.filter(m => targetJenis === "SEMUA" || m.jenis === targetJenis);
+    if (filtered.length === 0) {
+      alert("Belum ada data untuk kategori mutasi yang dipilih.");
+      return;
+    }
+
+    const headers = ["No", "Padukuhan", "Tanggal", "Jenis Mutasi", "No. KK", "NIK", "Nama Lengkap", "L/P", "Alamat", "Keterangan"];
+    const rows = filtered.map((m, i) => [
+      i + 1,
+      m.padukuhan === "MENDIR0" ? "MENDIRO" : m.padukuhan,
+      m.tgl, m.jenis, m.no_kk, m.nik, m.nama, m.jk, m.alamat, m.ket
+    ]);
+    cetakLaporanPDFF4(`BUKU CATATAN MUTASI PENDUDUK (${pilihJenis})`, headers, rows);
+  }
+
+  function printPDFSuratKeluar() {
+    if (!globalSuratKeluar || globalSuratKeluar.length === 0) {
+      alert("Belum ada data Agenda Surat Keluar untuk dicetak!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Nomor Surat", "Tanggal", "Jenis Surat", "Tujuan", "Perihal", "Keterangan"];
+    const rows = globalSuratKeluar.map((s, i) => [
+      i + 1,
+      s.padukuhan === "MENDIR0" ? "MENDIRO" : s.padukuhan,
+      s.nomor_surat, s.tgl_surat, s.jenis_surat, s.tujuan, s.perihal, s.keterangan
+    ]);
+    cetakLaporanPDFF4("BUKU AGENDA SURAT KELUAR", headers, rows);
+  }
+
+  function printPDFSuratMasuk() {
+    if (!globalSuratMasuk || globalSuratMasuk.length === 0) {
+      alert("Belum ada data Agenda Surat Masuk untuk dicetak!");
+      return;
+    }
+    const headers = ["Agenda", "Padukuhan", "No. Surat Asal", "Tgl Surat", "Tgl Terima", "Pengirim", "Perihal", "Tindak Lanjut"];
+    const rows = globalSuratMasuk.map((s) => [
+      s.no_agenda,
+      s.padukuhan === "MENDIR0" ? "MENDIRO" : s.padukuhan,
+      s.nomor_surat_asal, s.tgl_surat, s.tgl_terima, s.pengirim, s.perihal, s.keterangan
+    ]);
+    cetakLaporanPDFF4("BUKU AGENDA SURAT MASUK", headers, rows);
+  }
+
+  function printPDFBansos() {
+    if (!globalBansos || globalBansos.length === 0) {
+      alert("Belum ada data Bansos untuk dicetak!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Warga", "Program Bantuan", "Status", "Keterangan"];
+    const rows = globalBansos.map((b, i) => [
+      i + 1, b.padukuhan === "MENDIR0" ? "MENDIRO" : b.padukuhan, b.no_kk, b.nik, b.nama, b.program, b.status_bansos, b.keterangan
+    ]);
+    cetakLaporanPDFF4("DAFTAR PENERIMA BANTUAN SOSIAL", headers, rows);
+  }
+
+  function printPDFSasaranKerentanan() {
+    const list = getDaftarSasaranKerentanan();
+    if (!list || list.length === 0) {
+      alert("Tidak ada data sasaran pada filter saat ini!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Lengkap", "L/P", "Umur", "RT", "RW", "Pekerjaan"];
+    const rows = list.map((w, i) => [
+      i + 1, w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan, w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir) + " th", w.rt, w.rw, w.pekerjaan
+    ]);
+    cetakLaporanPDFF4(`DAFTAR SASARAN KERENTANAN (${activeFilterKerentanan})`, headers, rows);
+  }
+
+  function printPDFSosbud() {
+    if (!globalSosbud || globalSosbud.length === 0) {
+      alert("Belum ada data Sosial Budaya untuk dicetak!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Kategori Bidang", "Nama Lembaga / Sarana", "Ketua / PJ", "Anggota", "Keterangan"];
+    const rows = globalSosbud.map((sb, i) => [
+      i + 1, sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan, sb.kategori, sb.nama_lembaga, sb.ketua, sb.jumlah_anggota, sb.keterangan
+    ]);
+    cetakLaporanPDFF4("DIREKTORI LEMBAGA SOSIAL & BUDAYA", headers, rows);
+  }
+
+  function printPDFLayananKamituwa() {
+    if (!globalLayananKm || globalLayananKm.length === 0) {
+      alert("Belum ada data Register Layanan Kesra untuk dicetak!");
+      return;
+    }
+    const headers = ["No", "Tanggal", "Padukuhan", "Jenis Layanan", "Nama Pemohon", "NIK", "Tujuan & Keterangan"];
+    const rows = globalLayananKm.map((lk, i) => [
+      i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
+    ]);
+    cetakLaporanPDFF4("REGISTER LAYANAN KESEJAHTERAAN RAKYAT", headers, rows);
   }
 
   // ==========================================
