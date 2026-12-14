@@ -2519,7 +2519,9 @@
       return [
         i + 1,
         w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
-        w.no_kk, w.nik, w.nama,
+        maskNomor6Digit(w.no_kk),
+        maskNomor6Digit(w.nik),
+        w.nama,
         isLaki(w.jk) ? "L" : (isPerempuan(w.jk) ? "P" : w.jk),
         umur >= 0 ? umur + " th" : "-",
         w.ttl || `${w.tempat_lahir || "-"}, ${w.tgl_lahir || "-"}`,
@@ -3756,6 +3758,13 @@
   // ==========================================
   // FITUR PRINT PDF UKURAN KERTAS F4 (215x330mm)
   // ==========================================
+  function maskNomor6Digit(val) {
+    const str = String(val ?? "").trim();
+    if (!str || str === "-") return str || "-";
+    if (str.length <= 6) return "*".repeat(str.length);
+    return str.slice(0, str.length - 6) + "******";
+  }
+
   function escapeHtml(text) {
     return String(text ?? "")
       .replace(/&/g, "&amp;")
@@ -3851,8 +3860,8 @@
       return [
         i + 1,
         w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
-        w.no_kk,
-        w.nik,
+        maskNomor6Digit(w.no_kk),
+        maskNomor6Digit(w.nik),
         w.nama,
         isLaki(w.jk) ? "L" : (isPerempuan(w.jk) ? "P" : w.jk),
         umur >= 0 ? umur + " th" : "-",
@@ -3885,7 +3894,10 @@
     const rows = filtered.map((m, i) => [
       i + 1,
       m.padukuhan === "MENDIR0" ? "MENDIRO" : m.padukuhan,
-      m.tgl, m.jenis, m.no_kk, m.nik, m.nama, m.jk, m.alamat, m.ket
+      m.tgl, m.jenis,
+      maskNomor6Digit(m.no_kk),
+      maskNomor6Digit(m.nik),
+      m.nama, m.jk, m.alamat, m.ket
     ]);
     cetakLaporanPDFF4(`BUKU CATATAN MUTASI PENDUDUK (${pilihJenis})`, headers, rows);
   }
@@ -3925,7 +3937,11 @@
     }
     const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Warga", "Program Bantuan", "Status", "Keterangan"];
     const rows = globalBansos.map((b, i) => [
-      i + 1, b.padukuhan === "MENDIR0" ? "MENDIRO" : b.padukuhan, b.no_kk, b.nik, b.nama, b.program, b.status_bansos, b.keterangan
+      i + 1,
+      b.padukuhan === "MENDIR0" ? "MENDIRO" : b.padukuhan,
+      maskNomor6Digit(b.no_kk),
+      maskNomor6Digit(b.nik),
+      b.nama, b.program, b.status_bansos, b.keterangan
     ]);
     cetakLaporanPDFF4("DAFTAR PENERIMA BANTUAN SOSIAL", headers, rows);
   }
@@ -3938,7 +3954,11 @@
     }
     const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Lengkap", "L/P", "Umur", "RT", "RW", "Pekerjaan"];
     const rows = list.map((w, i) => [
-      i + 1, w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan, w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir) + " th", w.rt, w.rw, w.pekerjaan
+      i + 1,
+      w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+      maskNomor6Digit(w.no_kk),
+      maskNomor6Digit(w.nik),
+      w.nama, w.jk, hitungUmur(w.tgl_lahir) + " th", w.rt, w.rw, w.pekerjaan
     ]);
     cetakLaporanPDFF4(`DAFTAR SASARAN KERENTANAN (${activeFilterKerentanan})`, headers, rows);
   }
@@ -3962,7 +3982,13 @@
     }
     const headers = ["No", "Tanggal", "Padukuhan", "Jenis Layanan", "Nama Pemohon", "NIK", "Tujuan & Keterangan"];
     const rows = globalLayananKm.map((lk, i) => [
-      i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
+      i + 1,
+      lk.tanggal,
+      lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan,
+      lk.jenis_layanan,
+      lk.nama_pemohon,
+      maskNomor6Digit(lk.nik),
+      lk.keterangan
     ]);
     cetakLaporanPDFF4("REGISTER LAYANAN KESEJAHTERAAN RAKYAT", headers, rows);
   }
