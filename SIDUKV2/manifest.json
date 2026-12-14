@@ -1,7 +1,7 @@
 {
-  "name": "SIDUK - Sistem Informasi Kependudukan",
+  "name": "SIDUK - Sistem Informasi Padukuhan",
   "short_name": "SIDUK",
-  "description": "Sistem Informasi Kependudukan & Kesejahteraan Rakyat Kalurahan Gulurejo",
+  "description": "Sistem Informasi Padukuhan & Kesejahteraan Rakyat Kalurahan Gulurejo",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
