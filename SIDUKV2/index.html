@@ -1407,7 +1407,7 @@
 
                 <div class="col-12 col-md-7">
                   <label class="form-label small fw-bold text-dark mb-1">Kategori Bidang</label>
-                  <select id="dkSbKategori" class="form-select border-primary fw-bold text-dark" onchange="ubahFormSosbudDinamis()">
+                  <select id="dkSbKategori" class="form-select border-primary fw-bold text-dark" onchange="updateTampilanKategoriSosbud(this.value)">
                     <option value="SENI & BUDAYA">Kelompok Seni &amp; Budaya (Karawitan / Jatilan / dll)</option>
                     <option value="KEAGAMAAN & ROHANIAWAN">Tempat Ibadah &amp; Kaum / Modin / Marbot</option>
                     <option value="POSYANDU & KADER KESEHATAN">Posyandu ILP / KPM / Kader Kesehatan</option>
@@ -4696,6 +4696,130 @@
       i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
     ]);
     downloadFileExcel("REGISTER LAYANAN KESEJAHTERAAN RAKYAT", headers, rows, "Register_Layanan_Kamituwa");
+  }
+
+  function updateTampilanKategoriSosbud(kategoriDipilih) {
+    const kunci = (kategoriDipilih || document.getElementById('dkSbKategori')?.value || "").trim().toUpperCase();
+    const tema = {
+      "SENI & BUDAYA": {
+        judulBanner: "Kelompok Seni & Budaya",
+        subBanner: "Bidang Kesenian, Karawitan, Jatilan & Tradisi",
+        iconClass: "bi bi-music-note-beamed",
+        gradient: "linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%)",
+        namaLabel: "Nama Paguyuban / Kelompok Seni",
+        namaPh: "Contoh: Paguyuban Karawitan Sekar Laras",
+        ketuaLabel: "Ketua Paguyuban / Kelompok",
+        ketuaPh: "Nama Ketua Kelompok Seni",
+        jumlahLabel: "Jml Anggota / Pengrawit",
+        jumlahPh: "Contoh: 20",
+        akteLabel: "Nomor Induk Kesenian (NIK) / Akte",
+        aktePh: "Contoh: 431/128/DISBUD/2025",
+        uploadLabel: "Unggah Foto / Scan Akte Kesenian (Opsional)",
+        btnKamera: "Foto Akte",
+        ketLabel: "No. HP / Jadwal Latihan & Keterangan",
+        ketPh: "Contoh: No. HP Ketua / Aktif Latihan Malam Minggu"
+      },
+      "KEAGAMAAN & ROHANIAWAN": {
+        judulBanner: "Tempat Ibadah & Rohaniawan",
+        subBanner: "Masjid, Mushola, Takmir, Kaum, Modin & Marbot",
+        iconClass: "bi bi-moon-stars-fill",
+        gradient: "linear-gradient(135deg, #064e3b 0%, #059669 100%)",
+        namaLabel: "Nama Masjid / Mushola / Tempat Ibadah",
+        namaPh: "Contoh: Masjid Al-Ikhlas Kragilan",
+        ketuaLabel: "Nama Takmir / Kaum / Modin",
+        ketuaPh: "Contoh: Bp. H. Ahmad (Takmir) / Bp. Suyono (Kaum)",
+        jumlahLabel: "Jml Pengurus Takmir / Marbot",
+        jumlahPh: "Contoh: 12",
+        akteLabel: "ID Masjid (SIMAS) / No. SK Takmir",
+        aktePh: "Contoh: 01.4.14.01.03.000123",
+        uploadLabel: "Unggah Foto / Scan SK Takmir / Piagam Masjid (Opsional)",
+        btnKamera: "Foto SK",
+        ketLabel: "No. HP Takmir / Kaum & Keterangan Sarana",
+        ketPh: "Contoh: 0813xxxx / Kaum: Bp. X, Marbot: Bp. Y"
+      },
+      "POSYANDU & KADER KESEHATAN": {
+        judulBanner: "Posyandu ILP & Kader Kesehatan",
+        subBanner: "Pelayanan Balita, Ibu Hamil, Remaja & Lansia",
+        iconClass: "bi bi-heart-pulse-fill",
+        gradient: "linear-gradient(135deg, #881337 0%, #e11d48 100%)",
+        namaLabel: "Nama Posyandu / Kelompok Kader",
+        namaPh: "Contoh: Posyandu ILP Melati Kragilan",
+        ketuaLabel: "Ketua Kader / Koordinator KPM",
+        ketuaPh: "Nama Ketua Kader Posyandu",
+        jumlahLabel: "Jml Kader Aktif",
+        jumlahPh: "Contoh: 8",
+        akteLabel: "Nomor SK Lurah / Register Posyandu",
+        aktePh: "Contoh: 141/KPTS/2026",
+        uploadLabel: "Unggah Foto / Scan SK Kader Posyandu (Opsional)",
+        btnKamera: "Foto SK",
+        ketLabel: "No. HP Ketua Kader / Jadwal Buka Posyandu",
+        ketPh: "Contoh: 0857xxxx / Buka setiap tanggal 10 tiap bulan"
+      },
+      "PKK & KETAHANAN KELUARGA": {
+        judulBanner: "PKK & Ketahanan Keluarga",
+        subBanner: "Kelompok PKK Padukuhan, BKB, BKR & BKL",
+        iconClass: "bi bi-people-fill",
+        gradient: "linear-gradient(135deg, #0e7490 0%, #0284c7 100%)",
+        namaLabel: "Nama Kelompok PKK / BKB / BKR / BKL",
+        namaPh: "Contoh: PKK Padukuhan / BKB Mawar",
+        ketuaLabel: "Ketua Kelompok / Pengurus",
+        ketuaPh: "Nama Ketua PKK / BKB / BKR / BKL",
+        jumlahLabel: "Jml Anggota / Pengurus",
+        jumlahPh: "Contoh: 25",
+        akteLabel: "Nomor SK / Register Kelompok",
+        aktePh: "Contoh: 05/SK/PKK-GLR/2026",
+        uploadLabel: "Unggah Foto / Scan SK Kepengurusan (Opsional)",
+        btnKamera: "Foto SK",
+        ketLabel: "No. HP Ketua / Jadwal Pertemuan Rutin",
+        ketPh: "Contoh: 0812xxxx / Pertemuan rutin Minggu Kliwon"
+      },
+      "KARANG TARUNA & OLAHRAGA": {
+        judulBanner: "Karang Taruna & Kepemudaan",
+        subBanner: "Unit Karang Taruna Padukuhan & Klub Olahraga",
+        iconClass: "bi bi-trophy-fill",
+        gradient: "linear-gradient(135deg, #9a3412 0%, #ea580c 100%)",
+        namaLabel: "Nama Unit Karang Taruna / Klub Olahraga",
+        namaPh: "Contoh: Karang Taruna Muda Karya / Klub Voli",
+        ketuaLabel: "Ketua Karang Taruna / Klub",
+        ketuaPh: "Nama Ketua Pemuda / Klub",
+        jumlahLabel: "Jml Anggota Pemuda",
+        jumlahPh: "Contoh: 35",
+        akteLabel: "Nomor SK Pengurus / Piagam Klub",
+        aktePh: "Contoh: 12/KT-GLR/2026",
+        uploadLabel: "Unggah Foto / Scan SK Karang Taruna (Opsional)",
+        btnKamera: "Foto SK",
+        ketLabel: "No. HP Ketua / Bidang Kegiatan Utama",
+        ketPh: "Contoh: 0878xxxx / Bidang Olahraga, UMKM & Sosial"
+      }
+    };
+
+    const cfg = tema[kunci] || tema["SENI & BUDAYA"];
+
+    const banner = document.getElementById('bannerKategoriSosbud');
+    if (banner) banner.style.setProperty('background', cfg.gradient, 'important');
+
+    const iconBox = document.getElementById('iconKategoriSosbud');
+    if (iconBox) iconBox.innerHTML = `<i class="${cfg.iconClass}"></i>`;
+
+    const judulEl = document.getElementById('judulBannerKategoriSosbud');
+    if (judulEl) judulEl.innerText = cfg.judulBanner;
+
+    const subEl = document.getElementById('subBannerKategoriSosbud');
+    if (subEl) subEl.innerText = cfg.subBanner;
+
+    const setEl = (id, prop, val) => { const el = document.getElementById(id); if (el) el[prop] = val; };
+    setEl('lblDkSbNama', 'innerText', cfg.namaLabel);
+    setEl('dkSbNama', 'placeholder', cfg.namaPh);
+    setEl('lblDkSbKetua', 'innerText', cfg.ketuaLabel);
+    setEl('dkSbKetua', 'placeholder', cfg.ketuaPh);
+    setEl('lblDkSbJumlah', 'innerText', cfg.jumlahLabel);
+    setEl('dkSbJumlah', 'placeholder', cfg.jumlahPh);
+    setEl('lblDkSbNomorAkte', 'innerText', cfg.akteLabel);
+    setEl('dkSbNomorAkte', 'placeholder', cfg.aktePh);
+    setEl('lblDkSbUpload', 'innerText', cfg.uploadLabel);
+    setEl('btnTextKameraSosbud', 'innerText', cfg.btnKamera);
+    setEl('lblDkSbKeterangan', 'innerText', cfg.ketLabel);
+    setEl('dkSbKeterangan', 'placeholder', cfg.ketPh);
   }
 </script>
 </body>
