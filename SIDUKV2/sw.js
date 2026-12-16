@@ -1,4 +1,4 @@
-const CACHE_NAME = "siduk-gulurejo-v8";
+const CACHE_NAME = "siduk-gulurejo-v9";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
