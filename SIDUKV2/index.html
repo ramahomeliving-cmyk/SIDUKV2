@@ -4212,7 +4212,12 @@
       });
 
       renderFilterBansosKm();
+      const statDkBansos = document.getElementById('statDukuhBansosCount');
+      if (statDkBansos) statDkBansos.innerText = globalBansos.length;
+      
       renderFilterSosbudKm();
+      const statDkSosbud = document.getElementById('statDukuhSosbudCount');
+      if (statDkSosbud) statDkSosbud.innerText = globalSosbud.length;
 
       const tbodyLk = document.getElementById('tbodyLayananKamituwa');
       if (tbodyLk) {
