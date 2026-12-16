@@ -1285,8 +1285,108 @@
       </div>
 
       <div class="tab-content">
-        <!-- TAB A: PENDATAAN PENERIMA BANSOS -->
+        <!-- TAB A: PENDATAAN PENERIMA BANSOS & FILTER USIA KESRA -->
         <div class="tab-pane fade show active" id="tab-dk-bansos">
+
+          <!-- KARTU CEK & FILTER RENTANG USIA (KESRA) -->
+          <div class="content-card mb-3">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+              <div class="section-title text-dark mb-0">
+                <i class="bi bi-sliders text-primary"></i> Cek &amp; Filter Rentang Usia
+              </div>
+              <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1" style="font-size: 0.7rem;">
+                Hitung Instan
+              </span>
+            </div>
+            <p class="text-muted small mb-3">
+              Pilih kategori cepat atau masukkan rentang umur bebas untuk melihat jumlah &amp; daftar nama warga sasaran Kesra.
+            </p>
+
+            <!-- TOMBOL KATEGORI CEPAT -->
+            <div class="d-flex gap-2 overflow-auto pb-2 mb-2" style="scrollbar-width: none;">
+              <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold text-nowrap kesra-pill-usia" onclick="pilihPresetUsiaKesra(0, 2, this)">Baduta (0–2 th)</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold text-nowrap kesra-pill-usia" onclick="pilihPresetUsiaKesra(0, 5, this)">Balita (0–5 th)</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold text-nowrap kesra-pill-usia" onclick="pilihPresetUsiaKesra(7, 12, this)">Usia SD (7–12 th)</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold text-nowrap kesra-pill-usia" onclick="pilihPresetUsiaKesra(13, 17, this)">Remaja (13–17 th)</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold text-nowrap kesra-pill-usia" onclick="pilihPresetUsiaKesra(15, 64, this)">Produktif (15–64 th)</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold text-nowrap kesra-pill-usia" onclick="pilihPresetUsiaKesra(60, 120, this)">Lansia (60+ th)</button>
+            </div>
+
+            <!-- INPUT RENTANG & FILTER -->
+            <div class="row g-2 mb-3">
+              <div class="col-3">
+                <label class="form-label small fw-bold text-dark mb-1" style="font-size: 0.75rem;">Dari (Th)</label>
+                <input type="number" id="kesraUsiaMin" class="form-control text-center fw-bold rounded-3 px-1" value="0" min="0" max="120" oninput="hitungFilterUsiaKesra(true)">
+              </div>
+              <div class="col-3">
+                <label class="form-label small fw-bold text-dark mb-1" style="font-size: 0.75rem;">Sampai (Th)</label>
+                <input type="number" id="kesraUsiaMax" class="form-control text-center fw-bold rounded-3 px-1" value="2" min="0" max="120" oninput="hitungFilterUsiaKesra(true)">
+              </div>
+              <div class="col-3">
+                <label class="form-label small fw-bold text-dark mb-1" style="font-size: 0.75rem;">Gender</label>
+                <select id="kesraUsiaGender" class="form-select rounded-3 px-2" onchange="hitungFilterUsiaKesra(false)">
+                  <option value="ALL">Semua</option>
+                  <option value="L">Laki-laki</option>
+                  <option value="P">Perempuan</option>
+                </select>
+              </div>
+              <div class="col-3">
+                <label class="form-label small fw-bold text-dark mb-1" style="font-size: 0.75rem;">Wilayah RT</label>
+                <select id="kesraUsiaRT" class="form-select rounded-3 px-2" onchange="hitungFilterUsiaKesra(false)">
+                  <option value="ALL">Semua</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- KOTAK HASIL HITUNG INSTAN -->
+            <div class="p-3 rounded-4 border" style="background-color: #eff6ff; border-color: #bfdbfe !important;">
+              <div class="small fw-bold text-primary mb-1" id="kesraLabelRentangUsia">Usia 0 s/d 2 Tahun</div>
+              <div class="d-flex align-items-baseline gap-2 mb-1">
+                <span class="fs-2 fw-bold text-dark lh-1" id="kesraTotalUsia">0</span>
+                <span class="fw-semibold text-muted">Jiwa</span>
+              </div>
+              <div class="small fw-bold mb-3">
+                <span class="text-primary me-2"><i class="bi bi-gender-male"></i> L: <span id="kesraTotalUsiaL">0</span></span>
+                <span class="text-muted">•</span>
+                <span class="text-danger ms-2"><i class="bi bi-gender-female"></i> P: <span id="kesraTotalUsiaP">0</span></span>
+              </div>
+
+              <button type="button" class="btn btn-primary w-100 rounded-pill fw-bold py-2 mb-2 shadow-sm" onclick="toggleDaftarNamaUsiaKesra()">
+                <i class="bi bi-list-ul me-1"></i> <span id="btnTextLihatNamaUsiaKesra">Lihat Nama</span>
+              </button>
+
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-success bg-white btn-sm flex-fill rounded-pill fw-bold py-2" onclick="eksporExcelUsiaKesra()">
+                  <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                </button>
+                <button type="button" class="btn btn-outline-danger bg-white btn-sm flex-fill rounded-pill fw-bold py-2" onclick="printPDFUsiaKesra()">
+                  <i class="bi bi-printer-fill"></i> PDF F4
+                </button>
+              </div>
+
+              <!-- DAFTAR NAMA WARGA (MUNCUL SAAT KLIK LIHAT NAMA) -->
+              <div id="boxDaftarNamaUsiaKesra" class="mt-3 pt-2 border-top border-primary-subtle" style="display:none;">
+                <div class="table-responsive bg-white rounded-3 border">
+                  <table class="table table-hover table-sm align-middle mb-0" style="font-size: 0.78rem;">
+                    <thead class="table-primary text-nowrap">
+                      <tr>
+                        <th class="text-center">No</th>
+                        <th>Nama Warga</th>
+                        <th>NIK</th>
+                        <th class="text-center">L/P</th>
+                        <th class="text-center">Usia</th>
+                        <th class="text-center">RT</th>
+                        <th class="text-center">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyDaftarNamaUsiaKesra"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORM PENDATAAN PENERIMA BANSOS -->
           <div class="content-card">
             <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
               <div>
@@ -1446,7 +1546,7 @@
                     <div class="row g-2">
                       <div class="col-6">
                         <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold py-2" onclick="document.getElementById('dkSbFileAkteKamera').click()">
-                          <i class="bi bi-camera-fill"></i> <span id="btnTextKameraSosbud">Kamera</span>
+                          <i class="bi bi-camera-fill"></i> <span id="btnTextKameraSosbud">Foto Akte</span>
                         </button>
                       </div>
                       <div class="col-6">
@@ -2493,8 +2593,9 @@
   let modePendatang = false;
   let fileAkteTerpilih = null;
 
-  // State Filter Rentang Usia Tabel Warga
+  // State Filter Rentang Usia Tabel Warga & Kesra
   let tabelUsiaFilter = null;
+  let hasilFilterUsiaKesra = [];
 
   // Variabel PWA Install Prompt
   let deferredInstallPrompt = null;
@@ -2526,101 +2627,6 @@
     "KLIPUH", "BONOREJO", "KRAGILAN", "SUMURMULING", "GEGULU",
     "SEMBUNGAN", "WONOLOPO", "MENDIR0", "PULO", "PENGKOL"
   ];
-
-  // ==========================================
-  // KONFIGURASI FORM ADAPTIF SOSIAL & BUDAYA
-  // ==========================================
-  const KONFIG_FORM_SOSBUD = {
-    "SENI & BUDAYA": {
-      namaLabel: "Nama Paguyuban / Kelompok Seni",
-      namaPh: "Contoh: Paguyuban Karawitan Sekar Laras",
-      ketuaLabel: "Ketua Paguyuban / Kelompok",
-      ketuaPh: "Nama Ketua Kelompok Seni",
-      jumlahLabel: "Jml Anggota / Pengrawit",
-      jumlahPh: "Contoh: 20",
-      akteLabel: "Nomor Induk Kesenian (NIK) / Akte",
-      aktePh: "Contoh: 431/128/DISBUD/2025",
-      uploadLabel: "Unggah Foto / Scan Akte Kesenian (Opsional)",
-      btnKamera: "Foto Langsung Akte",
-      ketLabel: "No. HP / Jadwal Latihan & Keterangan",
-      ketPh: "Contoh: No. HP Ketua / Aktif Latihan Malam Minggu"
-    },
-    "KEAGAMAAN & ROHANIAWAN": {
-      namaLabel: "Nama Masjid / Mushola / Tempat Ibadah",
-      namaPh: "Contoh: Masjid Al-Ikhlas Kragilan",
-      ketuaLabel: "Nama Takmir / Kaum / Modin",
-      ketuaPh: "Contoh: Bp. H. Ahmad (Takmir) / Bp. Suyono (Kaum)",
-      jumlahLabel: "Jml Pengurus Takmir / Marbot",
-      jumlahPh: "Contoh: 12",
-      akteLabel: "ID Masjid (SIMAS) / No. SK Takmir",
-      aktePh: "Contoh: 01.4.14.01.03.000123",
-      uploadLabel: "Unggah Foto / Scan SK Takmir / Piagam Masjid (Opsional)",
-      btnKamera: "Foto Langsung SK Takmir",
-      ketLabel: "No. HP Takmir / Kaum & Keterangan Sarana",
-      ketPh: "Contoh: 0813xxxx / Kaum: Bp. X, Marbot: Bp. Y"
-    },
-    "POSYANDU & KADER KESEHATAN": {
-      namaLabel: "Nama Posyandu / Kelompok Kader",
-      namaPh: "Contoh: Posyandu ILP Melati Kragilan",
-      ketuaLabel: "Ketua Kader / Koordinator KPM",
-      ketuaPh: "Nama Ketua Kader Posyandu",
-      jumlahLabel: "Jml Kader Aktif",
-      jumlahPh: "Contoh: 8",
-      akteLabel: "Nomor SK Lurah / Register Posyandu",
-      aktePh: "Contoh: 141/KPTS/2026",
-      uploadLabel: "Unggah Foto / Scan SK Kader Posyandu (Opsional)",
-      btnKamera: "Foto Langsung SK Kader",
-      ketLabel: "No. HP Ketua Kader / Jadwal Buka Posyandu",
-      ketPh: "Contoh: 0857xxxx / Buka setiap tanggal 10 tiap bulan"
-    },
-    "PKK & KETAHANAN KELUARGA": {
-      namaLabel: "Nama Kelompok PKK / BKB / BKR / BKL",
-      namaPh: "Contoh: PKK Padukuhan / BKB Mawar",
-      ketuaLabel: "Ketua Kelompok / Pengurus",
-      ketuaPh: "Nama Ketua PKK / BKB / BKR / BKL",
-      jumlahLabel: "Jml Anggota / Pengurus",
-      jumlahPh: "Contoh: 25",
-      akteLabel: "Nomor SK / Register Kelompok",
-      aktePh: "Contoh: 05/SK/PKK-GLR/2026",
-      uploadLabel: "Unggah Foto / Scan SK Kepengurusan (Opsional)",
-      btnKamera: "Foto Langsung SK Pengurus",
-      ketLabel: "No. HP Ketua / Jadwal Pertemuan Rutin",
-      ketPh: "Contoh: 0812xxxx / Pertemuan rutin Minggu Kliwon"
-    },
-    "KARANG TARUNA & OLAHRAGA": {
-      namaLabel: "Nama Unit Karang Taruna / Klub Olahraga",
-      namaPh: "Contoh: Karang Taruna Muda Karya / Klub Voli",
-      ketuaLabel: "Ketua Karang Taruna / Klub",
-      ketuaPh: "Nama Ketua Pemuda / Klub",
-      jumlahLabel: "Jml Anggota Pemuda",
-      jumlahPh: "Contoh: 35",
-      akteLabel: "Nomor SK Pengurus / Piagam Klub",
-      aktePh: "Contoh: 12/KT-GLR/2026",
-      uploadLabel: "Unggah Foto / Scan SK Karang Taruna (Opsional)",
-      btnKamera: "Foto Langsung SK Pengurus",
-      ketLabel: "No. HP Ketua / Bidang Kegiatan Utama",
-      ketPh: "Contoh: 0878xxxx / Bidang Olahraga, UMKM & Sosial"
-    }
-  };
-
-  function ubahFormSosbudDinamis() {
-    const sel = document.getElementById('dkSbKategori');
-    if (!sel) return;
-    const cfg = KONFIG_FORM_SOSBUD[sel.value] || KONFIG_FORM_SOSBUD["SENI & BUDAYA"];
-
-    document.getElementById('lblDkSbNama').innerText = cfg.namaLabel;
-    document.getElementById('dkSbNama').placeholder = cfg.namaPh;
-    document.getElementById('lblDkSbKetua').innerText = cfg.ketuaLabel;
-    document.getElementById('dkSbKetua').placeholder = cfg.ketuaPh;
-    document.getElementById('lblDkSbJumlah').innerText = cfg.jumlahLabel;
-    document.getElementById('dkSbJumlah').placeholder = cfg.jumlahPh;
-    document.getElementById('lblDkSbNomorAkte').innerText = cfg.akteLabel;
-    document.getElementById('dkSbNomorAkte').placeholder = cfg.aktePh;
-    document.getElementById('lblDkSbUpload').innerText = cfg.uploadLabel;
-    document.getElementById('btnTextKameraSosbud').innerText = cfg.btnKamera;
-    document.getElementById('lblDkSbKeterangan').innerText = cfg.ketLabel;
-    document.getElementById('dkSbKeterangan').placeholder = cfg.ketPh;
-  }
 
   function ubahWarnaLogin() {
     const val = document.getElementById('loginPadukuhan').value;
@@ -2684,7 +2690,7 @@
     document.getElementById('smTglTerima').value = tglStr;
     document.getElementById('klTanggal').value = tglStr;
 
-    ubahFormSosbudDinamis();
+    updateTampilanKategoriSosbud();
 
     const saved = localStorage.getItem("siduk_v3_session");
     if (saved) {
@@ -2788,7 +2794,7 @@
   }
 
   // ==========================================
-  // LOGIKA FILTER RENTANG USIA DINAMIS
+  // LOGIKA FILTER RENTANG USIA DINAMIS (BERANDA)
   // ==========================================
   function pilihPresetUsia(min, max, btnEl) {
     document.querySelectorAll('.age-preset-chip').forEach(b => b.classList.remove('active'));
@@ -2921,6 +2927,169 @@
       ];
     });
     cetakLaporanPDFF4(`DAFTAR PENDUDUK USIA ${minAge} S/D ${maxAge} TAHUN`, headers, rows);
+  }
+
+  // ==========================================
+  // LOGIKA CEK & FILTER RENTANG USIA (KESRA)
+  // ==========================================
+  function isiOpsiRTKesra() {
+    const selRT = document.getElementById('kesraUsiaRT');
+    if (!selRT || !Array.isArray(globalWarga)) return;
+    const nilaiLama = selRT.value;
+    const daftarRT = [...new Set(
+      globalWarga
+        .map(w => String(w.rt || '').trim())
+        .filter(rt => rt !== '' && rt !== '-')
+    )].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+    selRT.innerHTML = `<option value="ALL">Semua</option>` +
+      daftarRT.map(rt => `<option value="${rt}">RT ${rt}</option>`).join('');
+    if (daftarRT.includes(nilaiLama)) selRT.value = nilaiLama;
+  }
+
+  function pilihPresetUsiaKesra(minTh, maxTh, btnEl) {
+    document.getElementById('kesraUsiaMin').value = minTh;
+    document.getElementById('kesraUsiaMax').value = maxTh;
+
+    document.querySelectorAll('.kesra-pill-usia').forEach(btn => {
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-outline-secondary');
+    });
+    if (btnEl) {
+      btnEl.classList.remove('btn-outline-secondary');
+      btnEl.classList.add('btn-primary');
+    }
+    hitungFilterUsiaKesra(false);
+  }
+
+  function hitungFilterUsiaKesra(clearPreset) {
+    if (clearPreset) {
+      document.querySelectorAll('.kesra-pill-usia').forEach(btn => {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-outline-secondary');
+      });
+    }
+    if (!Array.isArray(globalWarga)) return;
+    isiOpsiRTKesra();
+
+    const minVal = parseInt(document.getElementById('kesraUsiaMin')?.value, 10);
+    const maxVal = parseInt(document.getElementById('kesraUsiaMax')?.value, 10);
+    const minTh = isNaN(minVal) ? 0 : minVal;
+    const maxTh = isNaN(maxVal) ? 120 : maxVal;
+    const gender = document.getElementById('kesraUsiaGender')?.value || 'ALL';
+    const rt = document.getElementById('kesraUsiaRT')?.value || 'ALL';
+
+    const maxTeks = maxTh >= 120 ? `${minTh}+ Tahun` : `${minTh} s/d ${maxTh} Tahun`;
+    const rtLabel = rt !== 'ALL' ? ` • RT ${rt}` : '';
+    document.getElementById('kesraLabelRentangUsia').innerText = `Usia ${maxTeks}${rtLabel}`;
+
+    hasilFilterUsiaKesra = globalWarga.filter(w => {
+      const umur = hitungUmur(w.tgl_lahir);
+      if (umur < 0 || umur < minTh || umur > maxTh) return false;
+
+      if (gender === 'L' && !isLaki(w.jk)) return false;
+      if (gender === 'P' && !isPerempuan(w.jk)) return false;
+
+      const rtWarga = String(w.rt || '').trim();
+      if (rt !== 'ALL' && rtWarga !== rt) return false;
+
+      return true;
+    }).map(w => ({
+      ...w,
+      _umur: hitungUmur(w.tgl_lahir),
+      _jk: isLaki(w.jk) ? 'L' : (isPerempuan(w.jk) ? 'P' : '-')
+    }));
+
+    const jmlL = hasilFilterUsiaKesra.filter(w => w._jk === 'L').length;
+    const jmlP = hasilFilterUsiaKesra.filter(w => w._jk === 'P').length;
+
+    document.getElementById('kesraTotalUsia').innerText = hasilFilterUsiaKesra.length.toLocaleString('id-ID');
+    document.getElementById('kesraTotalUsiaL').innerText = jmlL.toLocaleString('id-ID');
+    document.getElementById('kesraTotalUsiaP').innerText = jmlP.toLocaleString('id-ID');
+
+    renderTabelNamaUsiaKesra();
+  }
+
+  function renderTabelNamaUsiaKesra() {
+    const tbody = document.getElementById('tbodyDaftarNamaUsiaKesra');
+    if (!tbody) return;
+
+    if (hasilFilterUsiaKesra.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">Tidak ada warga pada rentang usia ini.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = hasilFilterUsiaKesra.map((w, i) => `
+      <tr>
+        <td class="text-center">${i + 1}</td>
+        <td class="fw-bold text-nowrap">${escapeHtml(w.nama || '-')}</td>
+        <td class="text-nowrap">${escapeHtml(w.nik || '-')}</td>
+        <td class="text-center"><span class="badge ${w._jk === 'L' ? 'bg-primary-subtle text-primary' : 'bg-danger-subtle text-danger'}">${w._jk}</span></td>
+        <td class="text-center fw-bold">${w._umur} th</td>
+        <td class="text-center">${escapeHtml(w.rt || '-')}</td>
+        <td class="text-center">
+          <button type="button" class="btn btn-success btn-sm rounded-pill py-0 px-2 fw-bold text-nowrap" onclick="pilihWargaKeFormBansos('${escapeHtml(w.nik)}')">
+            + Bansos
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function toggleDaftarNamaUsiaKesra() {
+    const box = document.getElementById('boxDaftarNamaUsiaKesra');
+    const lbl = document.getElementById('btnTextLihatNamaUsiaKesra');
+    if (!box) return;
+    const buka = box.style.display === 'none';
+    box.style.display = buka ? 'block' : 'none';
+    if (lbl) lbl.innerText = buka ? 'Tutup Daftar Nama' : 'Lihat Nama';
+    if (buka) renderTabelNamaUsiaKesra();
+  }
+
+  function pilihWargaKeFormBansos(nik) {
+    const inputCari = document.getElementById('dkCariWargaBansos');
+    const selectWarga = document.getElementById('dkPilihWargaBansos');
+    if (inputCari) {
+      inputCari.value = nik;
+      saringSelectWargaBansos();
+    }
+    if (selectWarga) {
+      selectWarga.value = nik;
+      selectWarga.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function eksporExcelUsiaKesra() {
+    if (!hasilFilterUsiaKesra.length) return alert("Belum ada data warga untuk diekspor.");
+    const minTh = document.getElementById('kesraUsiaMin').value || "0";
+    const maxTh = document.getElementById('kesraUsiaMax').value || "120";
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "JK", "Umur_Th", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Pekerjaan"];
+    const rows = hasilFilterUsiaKesra.map((w, i) => [
+      i + 1,
+      w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+      w.no_kk, w.nik, w.nama, w.jk, w._umur,
+      w.tempat_lahir, w.tgl_lahir, w.alamat, w.rt, w.rw, w.pekerjaan
+    ]);
+    downloadFileExcel(`DATA WARGA SASARAN KESRA USIA ${minTh}-${maxTh} TAHUN`, headers, rows, `Sasaran_Usia_${minTh}_${maxTh}_Th`);
+  }
+
+  function printPDFUsiaKesra() {
+    if (!hasilFilterUsiaKesra.length) return alert("Belum ada data warga untuk dicetak.");
+    const minTh = document.getElementById('kesraUsiaMin').value || "0";
+    const maxTh = document.getElementById('kesraUsiaMax').value || "120";
+    const headers = ["No", "Padukuhan", "No. KK", "NIK", "Nama Lengkap", "L/P", "Umur", "Tempat, Tgl Lahir", "Alamat", "RT", "RW", "Pekerjaan"];
+    const rows = hasilFilterUsiaKesra.map((w, i) => [
+      i + 1,
+      w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+      maskNomor6Digit(w.no_kk),
+      maskNomor6Digit(w.nik),
+      w.nama,
+      w._jk,
+      w._umur >= 0 ? w._umur + " th" : "-",
+      w.ttl || `${w.tempat_lahir || "-"}, ${w.tgl_lahir || "-"}`,
+      w.alamat, w.rt, w.rw, w.pekerjaan
+    ]);
+    cetakLaporanPDFF4(`DAFTAR WARGA SASARAN KESRA USIA ${minTh} S/D ${maxTh} TAHUN`, headers, rows);
   }
 
   // ==========================================
@@ -4160,6 +4329,7 @@
 
       hitungRekapBeranda(globalWarga, res.rekapPadukuhan);
       hitungFilterUsiaDinamis(false);
+      hitungFilterUsiaKesra(false);
       hitungKerentananKamituwa();
       saringSelectWargaBansos();
 
@@ -4671,19 +4841,14 @@
       alert("Belum ada data Sosial Budaya sesuai filter untuk diekspor!");
       return;
     }
-    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Sarana", "Ketua_PJ", "Jumlah_Anggota", "Nomor_Akte_SK", "Link_Dokumen_Drive", "Keterangan"];
+    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Sarana", "Ketua_PJ", "Jumlah_Anggota", "Nomor_Akte_SK", "Link_Arsip_Akte", "Keterangan"];
     const rows = list.map((sb, i) => [
       i + 1,
       sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan,
-      sb.kategori,
-      sb.nama_lembaga,
-      sb.ketua,
-      sb.jumlah_anggota,
-      sb.nomor_akte || "-",
-      sb.link_akte || "-",
-      sb.keterangan
+      sb.kategori, sb.nama_lembaga, sb.ketua, sb.jumlah_anggota,
+      sb.nomor_akte || "-", sb.link_akte || "-", sb.keterangan
     ]);
-    downloadFileExcel("DIREKTORI LEMBAGA SOSIAL & BUDAYA", headers, rows, "Data_Sosbud_SIDUK");
+    downloadFileExcel("DIREKTORI LEMBAGA SOSIAL & BUDAYA", headers, rows, "Direktori_Sosbud_SIDUK");
   }
 
   function eksporExcelLayananKamituwa() {
@@ -4693,133 +4858,155 @@
     }
     const headers = ["No", "Tanggal", "Padukuhan", "Jenis_Layanan", "Nama_Pemohon", "NIK", "Tujuan_dan_Keterangan"];
     const rows = globalLayananKm.map((lk, i) => [
-      i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
+      i + 1,
+      lk.tanggal,
+      lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan,
+      lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
     ]);
     downloadFileExcel("REGISTER LAYANAN KESEJAHTERAAN RAKYAT", headers, rows, "Register_Layanan_Kamituwa");
   }
 
-  function updateTampilanKategoriSosbud(kategoriDipilih) {
-    const kunci = (kategoriDipilih || document.getElementById('dkSbKategori')?.value || "").trim().toUpperCase();
-    const tema = {
-      "SENI & BUDAYA": {
-        judulBanner: "Kelompok Seni & Budaya",
-        subBanner: "Bidang Kesenian, Karawitan, Jatilan & Tradisi",
-        iconClass: "bi bi-music-note-beamed",
-        gradient: "linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%)",
-        namaLabel: "Nama Paguyuban / Kelompok Seni",
-        namaPh: "Contoh: Paguyuban Karawitan Sekar Laras",
-        ketuaLabel: "Ketua Paguyuban / Kelompok",
-        ketuaPh: "Nama Ketua Kelompok Seni",
-        jumlahLabel: "Jml Anggota / Pengrawit",
-        jumlahPh: "Contoh: 20",
-        akteLabel: "Nomor Induk Kesenian (NIK) / Akte",
-        aktePh: "Contoh: 431/128/DISBUD/2025",
-        uploadLabel: "Unggah Foto / Scan Akte Kesenian (Opsional)",
-        btnKamera: "Foto Akte",
-        ketLabel: "No. HP / Jadwal Latihan & Keterangan",
-        ketPh: "Contoh: No. HP Ketua / Aktif Latihan Malam Minggu"
-      },
-      "KEAGAMAAN & ROHANIAWAN": {
-        judulBanner: "Tempat Ibadah & Rohaniawan",
-        subBanner: "Masjid, Mushola, Takmir, Kaum, Modin & Marbot",
-        iconClass: "bi bi-moon-stars-fill",
-        gradient: "linear-gradient(135deg, #064e3b 0%, #059669 100%)",
-        namaLabel: "Nama Masjid / Mushola / Tempat Ibadah",
-        namaPh: "Contoh: Masjid Al-Ikhlas Kragilan",
-        ketuaLabel: "Nama Takmir / Kaum / Modin",
-        ketuaPh: "Contoh: Bp. H. Ahmad (Takmir) / Bp. Suyono (Kaum)",
-        jumlahLabel: "Jml Pengurus Takmir / Marbot",
-        jumlahPh: "Contoh: 12",
-        akteLabel: "ID Masjid (SIMAS) / No. SK Takmir",
-        aktePh: "Contoh: 01.4.14.01.03.000123",
-        uploadLabel: "Unggah Foto / Scan SK Takmir / Piagam Masjid (Opsional)",
-        btnKamera: "Foto SK",
-        ketLabel: "No. HP Takmir / Kaum & Keterangan Sarana",
-        ketPh: "Contoh: 0813xxxx / Kaum: Bp. X, Marbot: Bp. Y"
-      },
-      "POSYANDU & KADER KESEHATAN": {
-        judulBanner: "Posyandu ILP & Kader Kesehatan",
-        subBanner: "Pelayanan Balita, Ibu Hamil, Remaja & Lansia",
-        iconClass: "bi bi-heart-pulse-fill",
-        gradient: "linear-gradient(135deg, #881337 0%, #e11d48 100%)",
-        namaLabel: "Nama Posyandu / Kelompok Kader",
-        namaPh: "Contoh: Posyandu ILP Melati Kragilan",
-        ketuaLabel: "Ketua Kader / Koordinator KPM",
-        ketuaPh: "Nama Ketua Kader Posyandu",
-        jumlahLabel: "Jml Kader Aktif",
-        jumlahPh: "Contoh: 8",
-        akteLabel: "Nomor SK Lurah / Register Posyandu",
-        aktePh: "Contoh: 141/KPTS/2026",
-        uploadLabel: "Unggah Foto / Scan SK Kader Posyandu (Opsional)",
-        btnKamera: "Foto SK",
-        ketLabel: "No. HP Ketua Kader / Jadwal Buka Posyandu",
-        ketPh: "Contoh: 0857xxxx / Buka setiap tanggal 10 tiap bulan"
-      },
-      "PKK & KETAHANAN KELUARGA": {
-        judulBanner: "PKK & Ketahanan Keluarga",
-        subBanner: "Kelompok PKK Padukuhan, BKB, BKR & BKL",
-        iconClass: "bi bi-people-fill",
-        gradient: "linear-gradient(135deg, #0e7490 0%, #0284c7 100%)",
-        namaLabel: "Nama Kelompok PKK / BKB / BKR / BKL",
-        namaPh: "Contoh: PKK Padukuhan / BKB Mawar",
-        ketuaLabel: "Ketua Kelompok / Pengurus",
-        ketuaPh: "Nama Ketua PKK / BKB / BKR / BKL",
-        jumlahLabel: "Jml Anggota / Pengurus",
-        jumlahPh: "Contoh: 25",
-        akteLabel: "Nomor SK / Register Kelompok",
-        aktePh: "Contoh: 05/SK/PKK-GLR/2026",
-        uploadLabel: "Unggah Foto / Scan SK Kepengurusan (Opsional)",
-        btnKamera: "Foto SK",
-        ketLabel: "No. HP Ketua / Jadwal Pertemuan Rutin",
-        ketPh: "Contoh: 0812xxxx / Pertemuan rutin Minggu Kliwon"
-      },
-      "KARANG TARUNA & OLAHRAGA": {
-        judulBanner: "Karang Taruna & Kepemudaan",
-        subBanner: "Unit Karang Taruna Padukuhan & Klub Olahraga",
-        iconClass: "bi bi-trophy-fill",
-        gradient: "linear-gradient(135deg, #9a3412 0%, #ea580c 100%)",
-        namaLabel: "Nama Unit Karang Taruna / Klub Olahraga",
-        namaPh: "Contoh: Karang Taruna Muda Karya / Klub Voli",
-        ketuaLabel: "Ketua Karang Taruna / Klub",
-        ketuaPh: "Nama Ketua Pemuda / Klub",
-        jumlahLabel: "Jml Anggota Pemuda",
-        jumlahPh: "Contoh: 35",
-        akteLabel: "Nomor SK Pengurus / Piagam Klub",
-        aktePh: "Contoh: 12/KT-GLR/2026",
-        uploadLabel: "Unggah Foto / Scan SK Karang Taruna (Opsional)",
-        btnKamera: "Foto SK",
-        ketLabel: "No. HP Ketua / Bidang Kegiatan Utama",
-        ketPh: "Contoh: 0878xxxx / Bidang Olahraga, UMKM & Sosial"
-      }
-    };
+  // ==========================================
+  // FORM DINAMIS KELEMBAGAAN SOSIAL & BUDAYA
+  // ==========================================
+  const SOSBUD_CONFIG = {
+    "SENI & BUDAYA": {
+      sub: "Bidang Kesenian & Tradisi",
+      judul: "Kelompok Seni & Budaya",
+      icon: "bi-music-note-beamed",
+      gradient: "linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%)",
+      namaLabel: "Nama Paguyuban / Kelompok Seni",
+      namaPlaceholder: "Contoh: Paguyuban Karawitan Sekar Laras",
+      ketuaLabel: "Ketua Paguyuban / Kelompok",
+      ketuaPlaceholder: "Nama Ketua Kelompok Seni",
+      jumlahLabel: "Jml Anggota / Pengrawit",
+      jumlahPlaceholder: "Contoh: 20",
+      akteLabel: "Nomor Induk Kesenian (NIK) / Akte",
+      aktePlaceholder: "Contoh: 431/128/DISBUD/2025",
+      uploadLabel: "Unggah Foto / Scan Akte Kesenian (Opsional)",
+      btnKamera: "Foto Akte",
+      ketLabel: "No. HP / Jadwal Latihan & Keterangan",
+      ketPlaceholder: "Contoh: No. HP Ketua / Aktif Latihan Malam Minggu"
+    },
+    "KEAGAMAAN & ROHANIAWAN": {
+      sub: "Bidang Keagamaan & Sarana Ibadah",
+      judul: "Tempat Ibadah & Kaum / Modin / Marbot",
+      icon: "bi-moon-stars-fill",
+      gradient: "linear-gradient(135deg, #064e3b 0%, #059669 100%)",
+      namaLabel: "Nama Masjid / Mushola / Majelis Taklim",
+      namaPlaceholder: "Contoh: Masjid Al-Ikhlas / Mushola An-Nur",
+      ketuaLabel: "Ketua Takmir / Nama Kaum / Modin / Marbot",
+      ketuaPlaceholder: "Contoh: H. Ahmad (Takmir) / Bp. Suyono (Kaum)",
+      jumlahLabel: "Jml Pengurus Takmir / Marbot",
+      jumlahPlaceholder: "Contoh: 12",
+      akteLabel: "Nomor ID Masjid (SIMAS) / SK Takmir",
+      aktePlaceholder: "Contoh: 01.4.14.01.05.000123",
+      uploadLabel: "Unggah Foto / Scan SK Takmir / Piagam (Opsional)",
+      btnKamera: "Foto SK Takmir",
+      ketLabel: "No. HP Takmir / Kaum & Jadwal Kegiatan",
+      ketPlaceholder: "Contoh: 0812xxxx / Pengajian Rutin Malam Jumat"
+    },
+    "POSYANDU & KADER KESEHATAN": {
+      sub: "Bidang Kesehatan Masyarakat & ILP",
+      judul: "Posyandu ILP / KPM / Kader Kesehatan",
+      icon: "bi-heart-pulse-fill",
+      gradient: "linear-gradient(135deg, #881337 0%, #e11d48 100%)",
+      namaLabel: "Nama Posyandu / Satgas Kesehatan",
+      namaPlaceholder: "Contoh: Posyandu ILP Melati / Kader Jumantik",
+      ketuaLabel: "Ketua Kader / Koordinator KPM",
+      ketuaPlaceholder: "Nama Ketua Kader Posyandu / KPM",
+      jumlahLabel: "Jml Kader Aktif",
+      jumlahPlaceholder: "Contoh: 8",
+      akteLabel: "Nomor SK Lurah / Register Posyandu",
+      aktePlaceholder: "Contoh: 141/KPTS/2026",
+      uploadLabel: "Unggah Foto / Scan SK Kader Posyandu (Opsional)",
+      btnKamera: "Foto SK Kader",
+      ketLabel: "No. HP Ketua & Jadwal Pelayanan Posyandu",
+      ketPlaceholder: "Contoh: 0857xxxx / Buka Setiap Tanggal 10"
+    },
+    "PKK & KETAHANAN KELUARGA": {
+      sub: "Bidang Pemberdayaan & Ketahanan Keluarga",
+      judul: "PKK / BKB / BKR / BKL",
+      icon: "bi-people-fill",
+      gradient: "linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)",
+      namaLabel: "Nama Kelompok PKK / Bina Keluarga",
+      namaPlaceholder: "Contoh: PKK Padukuhan / BKB Mawar / BKL Sejahtera",
+      ketuaLabel: "Ketua Kelompok PKK / Kader Poktan",
+      ketuaPlaceholder: "Nama Ketua Kelompok",
+      jumlahLabel: "Jml Pengurus / Anggota Aktif",
+      jumlahPlaceholder: "Contoh: 25",
+      akteLabel: "Nomor SK Pengurus / Register Poktan",
+      aktePlaceholder: "Contoh: 05/SK/PKK-GLR/2026",
+      uploadLabel: "Unggah Foto / Scan SK Kepengurusan (Opsional)",
+      btnKamera: "Foto SK Pengurus",
+      ketLabel: "No. HP Ketua & Jadwal Pertemuan Rutin",
+      ketPlaceholder: "Contoh: 0813xxxx / Pertemuan Rutin Minggu Kliwon"
+    },
+    "KARANG TARUNA & OLAHRAGA": {
+      sub: "Bidang Kepemudaan & Olahraga",
+      judul: "Karang Taruna / Klub Olahraga",
+      icon: "bi-trophy-fill",
+      gradient: "linear-gradient(135deg, #7c2d12 0%, #ea580c 100%)",
+      namaLabel: "Nama Unit Karang Taruna / Klub Olahraga",
+      namaPlaceholder: "Contoh: Karang Taruna Muda Karya / Klub Voli Putra",
+      ketuaLabel: "Ketua Karang Taruna / Koordinator Klub",
+      ketuaPlaceholder: "Nama Ketua Pemuda / Klub",
+      jumlahLabel: "Jml Anggota Aktif",
+      jumlahPlaceholder: "Contoh: 35",
+      akteLabel: "Nomor SK Karang Taruna / Piagam Klub",
+      aktePlaceholder: "Contoh: 12/KT-GLR/2026",
+      uploadLabel: "Unggah Foto / Scan SK Kepengurusan (Opsional)",
+      btnKamera: "Foto SK Pemuda",
+      ketLabel: "No. HP Ketua & Cabang / Kegiatan Utama",
+      ketPlaceholder: "Contoh: 0878xxxx / Bola Voli, Tenis Meja & Bakti Sosial"
+    }
+  };
 
-    const cfg = tema[kunci] || tema["SENI & BUDAYA"];
+  function updateTampilanKategoriSosbud(kategori) {
+    const val = kategori || document.getElementById('dkSbKategori')?.value || "SENI & BUDAYA";
+    const cfg = SOSBUD_CONFIG[val] || SOSBUD_CONFIG["SENI & BUDAYA"];
 
     const banner = document.getElementById('bannerKategoriSosbud');
-    if (banner) banner.style.setProperty('background', cfg.gradient, 'important');
+    if (banner) banner.style.background = cfg.gradient;
 
     const iconBox = document.getElementById('iconKategoriSosbud');
-    if (iconBox) iconBox.innerHTML = `<i class="${cfg.iconClass}"></i>`;
-
-    const judulEl = document.getElementById('judulBannerKategoriSosbud');
-    if (judulEl) judulEl.innerText = cfg.judulBanner;
+    if (iconBox) iconBox.innerHTML = `<i class="bi ${cfg.icon}"></i>`;
 
     const subEl = document.getElementById('subBannerKategoriSosbud');
-    if (subEl) subEl.innerText = cfg.subBanner;
+    if (subEl) subEl.innerText = cfg.sub;
 
-    const setEl = (id, prop, val) => { const el = document.getElementById(id); if (el) el[prop] = val; };
-    setEl('lblDkSbNama', 'innerText', cfg.namaLabel);
-    setEl('dkSbNama', 'placeholder', cfg.namaPh);
-    setEl('lblDkSbKetua', 'innerText', cfg.ketuaLabel);
-    setEl('dkSbKetua', 'placeholder', cfg.ketuaPh);
-    setEl('lblDkSbJumlah', 'innerText', cfg.jumlahLabel);
-    setEl('dkSbJumlah', 'placeholder', cfg.jumlahPh);
-    setEl('lblDkSbNomorAkte', 'innerText', cfg.akteLabel);
-    setEl('dkSbNomorAkte', 'placeholder', cfg.aktePh);
-    setEl('lblDkSbUpload', 'innerText', cfg.uploadLabel);
-    setEl('btnTextKameraSosbud', 'innerText', cfg.btnKamera);
-    setEl('lblDkSbKeterangan', 'innerText', cfg.ketLabel);
-    setEl('dkSbKeterangan', 'placeholder', cfg.ketPh);
+    const judulEl = document.getElementById('judulBannerKategoriSosbud');
+    if (judulEl) judulEl.innerText = cfg.judul;
+
+    const setField = (lblId, inpId, lblText, phText) => {
+      const lbl = document.getElementById(lblId);
+      const inp = document.getElementById(inpId);
+      if (lbl) lbl.innerText = lblText;
+      if (inp) inp.placeholder = phText;
+    };
+
+    setField('lblDkSbNama', 'dkSbNama', cfg.namaLabel, cfg.namaPlaceholder);
+    setField('lblDkSbKetua', 'dkSbKetua', cfg.ketuaLabel, cfg.ketuaPlaceholder);
+    setField('lblDkSbJumlah', 'dkSbJumlah', cfg.jumlahLabel, cfg.jumlahPlaceholder);
+    setField('lblDkSbNomorAkte', 'dkSbNomorAkte', cfg.akteLabel, cfg.aktePlaceholder);
+    setField('lblDkSbKeterangan', 'dkSbKeterangan', cfg.ketLabel, cfg.ketPlaceholder);
+
+    const lblUp = document.getElementById('lblDkSbUpload');
+    if (lblUp) lblUp.innerText = cfg.uploadLabel;
+
+    const btnKam = document.getElementById('btnTextKameraSosbud');
+    if (btnKam) btnKam.innerText = cfg.btnKamera;
+  }
+
+  // ==========================================
+  // REGISTRASI SERVICE WORKER PWA
+  // ==========================================
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => {
+        console.log('ServiceWorker gagal didaftarkan:', err);
+      });
+    });
   }
 </script>
 </body>
