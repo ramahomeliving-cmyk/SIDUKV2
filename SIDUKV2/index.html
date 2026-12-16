@@ -727,7 +727,7 @@
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px 10px 4px;
+      padding: 8px 2px 10px 2px;
       z-index: 1000;
       box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
     }
@@ -739,17 +739,25 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 0.68rem;
+      font-size: 0.64rem;
       font-weight: 600;
       gap: 2px;
-      padding: 5px 4px;
+      padding: 5px 2px;
       border-radius: 12px;
       transition: all 0.15s ease;
       flex: 1;
+      min-width: 0;
     }
 
     .nav-item-btn i {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
+    }
+
+    .nav-item-btn span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .nav-item-btn.active {
@@ -797,7 +805,6 @@
 
     @media print {
       @page {
-        /* Ukuran F4 / Folio Indonesia: 330mm (Lebar Landscape) x 215mm (Tinggi) */
         size: 330mm 215mm;
         margin: 10mm 10mm 12mm 10mm;
       }
@@ -1233,6 +1240,161 @@
       </div>
     </section>
 
+    <!-- ======================================================== -->
+    <!-- HALAMAN KHUSUS DUKUH: INPUT BANSOS & SOSBUD PADUKUHAN     -->
+    <!-- ======================================================== -->
+    <section id="page-dukuh-kesra" class="app-page" style="display:none;">
+      <!-- 1. INPUT BANSOS PADUKUHAN -->
+      <div class="content-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+          <div class="section-title text-success mb-0"><i class="bi bi-patch-check-fill"></i> Pendataan Penerima Bansos Padukuhan</div>
+          <span class="badge bg-success-subtle text-success rounded-pill">Terkirim Otomatis ke Kamituwa</span>
+        </div>
+        <p class="text-muted small mb-3">Tandai warga penerima PKH, BPNT, BLT, atau ajukan usulan baru dari padukuhan ini agar otomatis terekap oleh Kamituwa.</p>
+
+        <div class="border rounded-3 p-3 bg-light mb-3">
+          <div class="row g-2">
+            <div class="col-12">
+              <label class="form-label small fw-bold mb-1">Cari Warga di Padukuhan Ini (Ketik Nama atau NIK)</label>
+              <input type="text" id="dkCariWargaBansos" class="form-control form-control-sm mb-1" placeholder="Ketik minimal 3 huruf nama atau NIK..." oninput="saringSelectWargaBansos()">
+              <select id="dkPilihWargaBansos" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Jenis Program Bantuan</label>
+              <select id="dkJenisBansos" class="form-select form-select-sm">
+                <option value="PKH">PKH (Program Keluarga Harapan)</option>
+                <option value="BPNT / SEMBAKO">BPNT / Bantuan Pangan Sembako</option>
+                <option value="BLT DANA DESA">BLT Dana Desa (Kemiskinan Ekstrem)</option>
+                <option value="PBI-JK (KIS APBN/APBD)">PBI-JK / BPJS Gratis (KIS)</option>
+                <option value="RTLH">Calon / Penerima RTLH</option>
+                <option value="SANTUNAN DUKA / SOSIAL">Santunan Duka / Bantuan Sosial</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Status Kepesertaan</label>
+              <select id="dkStatusBansos" class="form-select form-select-sm">
+                <option value="AKTIF">AKTIF PENERIMA</option>
+                <option value="USULAN BARU">USULAN BARU (MUSKAL)</option>
+                <option value="NONAKTIF / GRADUASI">NONAKTIF / GRADUASI</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Tahun / Keterangan</label>
+              <input type="text" id="dkKetBansos" class="form-control form-control-sm" placeholder="Contoh: Penerima Aktif 2026">
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanDataBansos(true)">
+                💾 Simpan Data Penerima Bantuan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-bold text-muted">Daftar Penerima Bansos di Padukuhan Ini</span>
+          <div class="d-flex gap-1">
+            <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFBansos()">
+              <i class="bi bi-printer-fill"></i> PDF (F4)
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm align-middle mb-0">
+            <thead class="table-success text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>NIK</th>
+                <th>Nama Warga</th>
+                <th>Program</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDukuhBansos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. INPUT KELEMBAGAAN SOSIAL BUDAYA PADUKUHAN -->
+      <div class="content-card">
+        <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
+        <p class="text-muted small mb-3">Catat kelompok seni/budaya, masjid/mushola &amp; kaum/modin/marbot, posyandu, PKK, dan karang taruna di padukuhan ini.</p>
+
+        <div class="border rounded-3 p-3 bg-light mb-3">
+          <h6 class="fw-bold text-success mb-2"><i class="bi bi-plus-circle-fill"></i> Tambah Data Lembaga / Kelompok / Sarana</h6>
+          <div class="row g-2">
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Wilayah Padukuhan</label>
+              <input type="text" id="dkSbPadukuhanLabel" class="form-control form-control-sm fw-bold bg-white" readonly>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Kategori Bidang</label>
+              <select id="dkSbKategori" class="form-select form-select-sm">
+                <option value="SENI & BUDAYA">🎭 Kelompok Seni &amp; Budaya (Karawitan/Jatilan/dll)</option>
+                <option value="KEAGAMAAN & ROHANIAWAN">🕌 Tempat Ibadah &amp; Kaum/Modin/Marbot</option>
+                <option value="POSYANDU & KADER KESEHATAN">🩺 Posyandu ILP / KPM / Kader Kesehatan</option>
+                <option value="PKK & KETAHANAN KELUARGA">👩‍👧‍👦 PKK / BKB / BKR / BKL</option>
+                <option value="KARANG TARUNA & OLAHRAGA">⚽ Karang Taruna / Klub Olahraga</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Nama Lembaga / Kelompok / Sarana</label>
+              <input type="text" id="dkSbNama" class="form-control form-control-sm" placeholder="Contoh: Paguyuban Karawitan Laras Madya">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Ketua / Penanggung Jawab</label>
+              <input type="text" id="dkSbKetua" class="form-control form-control-sm" placeholder="Nama Ketua / Takmir / Modin">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-bold mb-1">Jml Anggota / Pengurus</label>
+              <input type="number" id="dkSbJumlah" class="form-control form-control-sm" placeholder="Contoh: 25">
+            </div>
+            <div class="col-12 col-md-5">
+              <label class="form-label small fw-bold mb-1">No. HP / No. Register / Keterangan</label>
+              <input type="text" id="dkSbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. HP Ketua / Aktif Latihan">
+            </div>
+            <div class="col-12 mt-2">
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya(true)">
+                💾 Simpan Data Lembaga Sosial Budaya
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-bold text-muted">Direktori Lembaga Sosial &amp; Budaya Padukuhan</span>
+          <div class="d-flex gap-1">
+            <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Excel
+            </button>
+            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSosbud()">
+              <i class="bi bi-printer-fill"></i> PDF (F4)
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover table-sm align-middle mb-0">
+            <thead class="table-success text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>Kategori</th>
+                <th>Nama Lembaga / Sarana</th>
+                <th>Ketua / PJ</th>
+                <th class="text-center">Anggota</th>
+                <th>Keterangan / Register</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyDukuhSosbud"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ========================================== -->
     <!-- HALAMAN KHUSUS KAMITUWA 1: KESRA & BANSOS   -->
     <!-- ========================================== -->
@@ -1240,7 +1402,7 @@
       <div class="content-card">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <div class="section-title text-success mb-0"><i class="bi bi-heart-pulse-fill"></i> Pemetaan Kerentanan &amp; Sasaran Kesra</div>
-          <span class="badge bg-success-subtle text-success border border-success-subtle">Kab. Kulon Progo</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Rekap 10 Padukuhan</span>
         </div>
         <p class="text-muted small mb-3">Analisis otomatis dari database 10 Padukuhan untuk sinkronisasi DTSEN, Posyandu ILP, dan Dinsos P3AP2KB.</p>
 
@@ -1285,8 +1447,8 @@
       </div>
 
       <div class="content-card">
-        <div class="section-title text-success mb-2"><i class="bi bi-patch-check-fill"></i> Pencatatan Penerima Bantuan Sosial &amp; Jaminan</div>
-        <p class="text-muted small mb-3">Tandai warga/KK penerima program bantuan agar terpantau saat ada laporan mutasi dari Dukuh.</p>
+        <div class="section-title text-success mb-2"><i class="bi bi-patch-check-fill"></i> Rekap &amp; Verifikasi Penerima Bantuan Sosial</div>
+        <p class="text-muted small mb-3">Menampilkan seluruh data bantuan sosial yang diinput oleh para Dukuh. Kamituwa dapat memperbarui status usulan atau menambah penerima baru.</p>
 
         <div class="border rounded-3 p-3 bg-light mb-3">
           <div class="row g-2">
@@ -1319,15 +1481,15 @@
               <input type="text" id="kmKetBansos" class="form-control form-control-sm" placeholder="Contoh: Tahap IV 2026 / ID DTKS">
             </div>
             <div class="col-12 mt-2">
-              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanDataBansos()">
-                💾 Simpan Data Penerima Bantuan
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanDataBansos(false)">
+                💾 Simpan / Perbarui Status Bantuan
               </button>
             </div>
           </div>
         </div>
 
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <span class="small fw-bold text-muted">Daftar Penerima Bantuan Sosial Terdaftar</span>
+          <span class="small fw-bold text-muted">Rekap Penerima Bantuan Sosial (Dari 10 Padukuhan)</span>
           <div class="d-flex gap-1">
             <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
               <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
@@ -1399,8 +1561,8 @@
     <!-- ========================================== -->
     <section id="page-kamituwa-sosbud" class="app-page" style="display:none;">
       <div class="content-card">
-        <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
-        <p class="text-muted small mb-3">Pendataan lembaga kemasyarakatan, kader Posyandu/KPM, kelompok seni budaya (Danais/Rintisan Kalurahan Budaya), serta tempat ibadah &amp; rohaniawan di Kulon Progo.</p>
+        <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Rekap Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
+        <p class="text-muted small mb-3">Rekap gabungan dari 10 Padukuhan untuk kelompok seni budaya, kader Posyandu/KPM, PKK, Karang Taruna, serta tempat ibadah &amp; rohaniawan.</p>
 
         <div class="border rounded-3 p-3 bg-light mb-3">
           <h6 class="fw-bold text-success mb-2"><i class="bi bi-plus-circle-fill"></i> Tambah Data Lembaga / Kelompok / Sarana</h6>
@@ -1448,7 +1610,7 @@
               <input type="text" id="sbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. Induk Kebudayaan / Insentif Modin">
             </div>
             <div class="col-12 mt-2">
-              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya()">
+              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya(false)">
                 💾 Simpan Data Lembaga Sosial Budaya
               </button>
             </div>
@@ -2156,6 +2318,10 @@
       <i class="bi bi-envelope-paper-fill"></i>
       <span>Surat</span>
     </button>
+    <button class="nav-item-btn" id="nav-dukuh-kesra" onclick="switchPage('dukuh-kesra')">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>Kesra</span>
+    </button>
     <button class="nav-item-btn" id="nav-data" onclick="switchPage('data')">
       <i class="bi bi-people-fill"></i>
       <span>Warga</span>
@@ -2346,6 +2512,11 @@
     const isKamituwa = (currentSession.padukuhan === "KAMITUWA" || currentSession.isKamituwa);
     const labelTampil = (currentSession.label || "").replace(/Pedukuhan/gi, "Padukuhan");
     document.getElementById('headerWilayah').innerText = labelTampil;
+
+    const padLabelInput = document.getElementById('dkSbPadukuhanLabel');
+    if (padLabelInput) {
+      padLabelInput.value = labelTampil;
+    }
 
     const headerEl = document.getElementById('appHeader');
     if (isKamituwa) {
@@ -3152,42 +3323,49 @@
   }
 
   // ==========================================
-  // FUNGSI KHUSUS KAMITUWA (KULON PROGO)
+  // FUNGSI BANSOS & SOSBUD (DUKUH & KAMITUWA)
   // ==========================================
   function saringSelectWargaBansos() {
-    const q = (document.getElementById('kmCariWargaBansos').value || '').toLowerCase().trim();
-    const sel = document.getElementById('kmPilihWargaBansos');
-    if (!sel) return;
-    sel.innerHTML = "";
-    const list = globalWarga.filter(w =>
-      (w.nama || '').toLowerCase().includes(q) ||
-      (w.nik || '').includes(q) ||
-      (w.no_kk || '').includes(q)
-    ).slice(0, 60);
+    const isiDropdown = (inputId, selectId) => {
+      const inp = document.getElementById(inputId);
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      const q = (inp ? inp.value : '').toLowerCase().trim();
+      sel.innerHTML = "";
+      const list = globalWarga.filter(w =>
+        (w.nama || '').toLowerCase().includes(q) ||
+        (w.nik || '').includes(q) ||
+        (w.no_kk || '').includes(q)
+      ).slice(0, 60);
 
-    list.forEach(w => {
-      const opt = document.createElement('option');
-      opt.value = w.nik;
-      opt.text = `${w.nama} (${w.nik}) — ${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan} RT ${w.rt}`;
-      sel.appendChild(opt);
-    });
+      list.forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w.nik;
+        opt.text = `${w.nama} (${w.nik}) — ${w.padukuhan === 'MENDIR0' ? 'MENDIRO' : w.padukuhan} RT ${w.rt}`;
+        sel.appendChild(opt);
+      });
+    };
+
+    isiDropdown('kmCariWargaBansos', 'kmPilihWargaBansos');
+    isiDropdown('dkCariWargaBansos', 'dkPilihWargaBansos');
   }
 
-  async function simpanDataBansos() {
-    const nik = document.getElementById('kmPilihWargaBansos').value;
+  async function simpanDataBansos(isFromDukuh) {
+    const prefix = isFromDukuh ? 'dk' : 'km';
+    const nik = document.getElementById(prefix + 'PilihWargaBansos').value;
     if (!nik) {
       alert("Pilih warga penerima bantuan terlebih dahulu!");
       return;
     }
     const warga = globalWarga.find(w => w.nik === nik) || {};
     const payload = {
-      padukuhan: warga.padukuhan || "",
+      padukuhan: currentSession.isAdmin ? (warga.padukuhan || "") : currentSession.padukuhan,
       no_kk: warga.no_kk || "",
       nik: nik,
       nama: warga.nama || "",
-      program: document.getElementById('kmJenisBansos').value,
-      status_bansos: document.getElementById('kmStatusBansos').value,
-      keterangan: document.getElementById('kmKetBansos').value
+      program: document.getElementById(prefix + 'JenisBansos').value,
+      status_bansos: document.getElementById(prefix + 'StatusBansos').value,
+      keterangan: document.getElementById(prefix + 'KetBansos').value
     };
 
     showLoader("Menyimpan Data Bantuan Sosial...");
@@ -3196,7 +3374,7 @@
       hideLoader();
       alert(res.message);
       if (res.status === "success") {
-        document.getElementById('kmKetBansos').value = "";
+        document.getElementById(prefix + 'KetBansos').value = "";
         loadData(false);
       }
     } catch (err) {
@@ -3205,20 +3383,31 @@
     }
   }
 
-  async function simpanSosialBudaya() {
-    const nama = document.getElementById('sbNama').value.trim();
-    const ketua = document.getElementById('sbKetua').value.trim();
+  async function simpanSosialBudaya(isFromDukuh) {
+    const namaId = isFromDukuh ? 'dkSbNama' : 'sbNama';
+    const ketuaId = isFromDukuh ? 'dkSbKetua' : 'sbKetua';
+    const katId = isFromDukuh ? 'dkSbKategori' : 'sbKategori';
+    const jmlId = isFromDukuh ? 'dkSbJumlah' : 'sbJumlah';
+    const ketId = isFromDukuh ? 'dkSbKeterangan' : 'sbKeterangan';
+
+    const nama = document.getElementById(namaId).value.trim();
+    const ketua = document.getElementById(ketuaId).value.trim();
     if (!nama || !ketua) {
       alert("Nama Lembaga/Kelompok dan Ketua/PJ wajib diisi!");
       return;
     }
+
+    const padukuhanVal = isFromDukuh
+      ? currentSession.padukuhan
+      : document.getElementById('sbPadukuhan').value;
+
     const payload = {
-      padukuhan: document.getElementById('sbPadukuhan').value,
-      kategori: document.getElementById('sbKategori').value,
+      padukuhan: padukuhanVal,
+      kategori: document.getElementById(katId).value,
       nama_lembaga: nama,
       ketua: ketua,
-      jumlah_anggota: document.getElementById('sbJumlah').value || "0",
-      keterangan: document.getElementById('sbKeterangan').value
+      jumlah_anggota: document.getElementById(jmlId).value || "0",
+      keterangan: document.getElementById(ketId).value
     };
 
     showLoader("Menyimpan Data Sosial Budaya...");
@@ -3227,10 +3416,10 @@
       hideLoader();
       alert(res.message);
       if (res.status === "success") {
-        document.getElementById('sbNama').value = "";
-        document.getElementById('sbKetua').value = "";
-        document.getElementById('sbJumlah').value = "";
-        document.getElementById('sbKeterangan').value = "";
+        document.getElementById(namaId).value = "";
+        document.getElementById(ketuaId).value = "";
+        document.getElementById(jmlId).value = "";
+        document.getElementById(ketId).value = "";
         loadData(false);
       }
     } catch (err) {
@@ -3680,39 +3869,45 @@
         tbodySM.appendChild(tr);
       });
 
+      // Render tabel Bansos untuk Kamituwa maupun Dukuh
+      const htmlBansos = globalBansos.length === 0
+        ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data penerima bansos yang ditandai.</td></tr>`
+        : globalBansos.map((b, i) => `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td><span class="badge bg-light text-dark border">${b.padukuhan === 'MENDIR0' ? 'MENDIRO' : b.padukuhan}</span></td>
+            <td>${b.nik}</td>
+            <td class="fw-bold text-nowrap">${b.nama}</td>
+            <td><span class="badge bg-success">${b.program}</span></td>
+            <td><span class="badge ${b.status_bansos === 'AKTIF' ? 'bg-primary' : 'bg-secondary'}">${b.status_bansos}</span></td>
+            <td>${b.keterangan || '-'}</td>
+          </tr>
+        `).join('');
+
       const tbodyBansos = document.getElementById('tbodyKamituwaBansos');
-      if (tbodyBansos) {
-        tbodyBansos.innerHTML = globalBansos.length === 0
-          ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data penerima bansos yang ditandai.</td></tr>`
-          : globalBansos.map((b, i) => `
-            <tr>
-              <td class="text-center">${i + 1}</td>
-              <td><span class="badge bg-light text-dark border">${b.padukuhan === 'MENDIR0' ? 'MENDIRO' : b.padukuhan}</span></td>
-              <td>${b.nik}</td>
-              <td class="fw-bold text-nowrap">${b.nama}</td>
-              <td><span class="badge bg-success">${b.program}</span></td>
-              <td><span class="badge ${b.status_bansos === 'AKTIF' ? 'bg-primary' : 'bg-secondary'}">${b.status_bansos}</span></td>
-              <td>${b.keterangan || '-'}</td>
-            </tr>
-          `).join('');
-      }
+      if (tbodyBansos) tbodyBansos.innerHTML = htmlBansos;
+      const tbodyDukuhBansos = document.getElementById('tbodyDukuhBansos');
+      if (tbodyDukuhBansos) tbodyDukuhBansos.innerHTML = htmlBansos;
+
+      // Render tabel Sosbud untuk Kamituwa maupun Dukuh
+      const htmlSosbud = globalSosbud.length === 0
+        ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data lembaga sosial & budaya.</td></tr>`
+        : globalSosbud.map((sb, i) => `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td><span class="badge bg-light text-dark border">${sb.padukuhan === 'MENDIR0' ? 'MENDIRO' : sb.padukuhan}</span></td>
+            <td><span class="badge bg-info text-dark">${sb.kategori}</span></td>
+            <td class="fw-bold">${sb.nama_lembaga}</td>
+            <td>${sb.ketua}</td>
+            <td class="text-center">${sb.jumlah_anggota}</td>
+            <td>${sb.keterangan || '-'}</td>
+          </tr>
+        `).join('');
 
       const tbodySb = document.getElementById('tbodySosbud');
-      if (tbodySb) {
-        tbodySb.innerHTML = globalSosbud.length === 0
-          ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data lembaga sosial & budaya.</td></tr>`
-          : globalSosbud.map((sb, i) => `
-            <tr>
-              <td class="text-center">${i + 1}</td>
-              <td><span class="badge bg-light text-dark border">${sb.padukuhan === 'MENDIR0' ? 'MENDIRO' : sb.padukuhan}</span></td>
-              <td><span class="badge bg-info text-dark">${sb.kategori}</span></td>
-              <td class="fw-bold">${sb.nama_lembaga}</td>
-              <td>${sb.ketua}</td>
-              <td class="text-center">${sb.jumlah_anggota}</td>
-              <td>${sb.keterangan || '-'}</td>
-            </tr>
-          `).join('');
-      }
+      if (tbodySb) tbodySb.innerHTML = htmlSosbud;
+      const tbodyDukuhSb = document.getElementById('tbodyDukuhSosbud');
+      if (tbodyDukuhSb) tbodyDukuhSb.innerHTML = htmlSosbud;
 
       const tbodyLk = document.getElementById('tbodyLayananKamituwa');
       if (tbodyLk) {
@@ -4015,46 +4210,47 @@
             </tr>
           </thead>
           <tbody>
+            ${rowsData.map(row => `<tr>${row.map(cell => `<td style="mso-number-format:'\\@';">${cell ?? ''}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      </body>
+      </html>
     `;
 
-    rowsData.forEach(row => {
-      html += "<tr>";
-      row.forEach(cell => {
-        html += `<td style="mso-number-format:'\\@';">${cell ?? ""}</td>`;
-      });
-      html += "</tr>";
-    });
-
-    html += `</tbody></table></body></html>`;
-
-    const blob = new Blob(["\ufeff", html], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `${namaFilePrefix}_${wilayahLabel}_${tglFile}.xls`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${namaFilePrefix}_${wilayahLabel}_${tglFile}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   function eksporExcelWarga() {
     if (!filteredWargaList || filteredWargaList.length === 0) {
-      alert("Tidak ada data warga sesuai filter saat ini.");
+      alert("Tidak ada data warga sesuai filter saat ini!");
       return;
     }
 
-    const selectedRT = document.getElementById('filterRT').value;
-    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Umur_Th", "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW", "Agama", "Status_Hubungan", "Jenis_Pekerjaan"];
+    const headers = [
+      "No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Umur_Th",
+      "Tempat_Lahir", "Tanggal_Lahir", "Alamat", "RT", "RW",
+      "Agama", "Pendidikan", "Jenis_Pekerjaan", "Status_Kawin",
+      "Status_Hubungan", "Kewarganegaraan", "Nama_Ayah", "Nama_Ibu", "Waktu_Input"
+    ];
+
     const rows = filteredWargaList.map((w, i) => [
       i + 1,
       w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
-      w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir), w.tempat_lahir, w.tgl_lahir,
-      w.alamat, w.rt, w.rw, w.agama, w.hubungan, w.pekerjaan
+      w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir),
+      w.tempat_lahir, w.tgl_lahir, w.alamat, w.rt, w.rw,
+      w.agama, w.pendidikan, w.pekerjaan, w.status_kawin,
+      w.hubungan, w.kewarganegaraan, w.nama_ayah, w.nama_ibu, w.waktu_input || ""
     ]);
 
-    const suffix = tabelUsiaFilter
-      ? `Data_Penduduk_Usia_${tabelUsiaFilter.min}_${tabelUsiaFilter.max}`
-      : (selectedRT ? `Data_Penduduk_RT_${selectedRT}` : "Data_Penduduk");
-    downloadFileExcel("DATA PENDUDUK AKTIF", headers, rows, suffix);
+    downloadFileExcel("DATA PENDUDUK AKTIF", headers, rows, "Data_Warga_SIDUK");
   }
 
   function eksporExcelMutasi() {
@@ -4062,24 +4258,29 @@
       alert("Belum ada catatan mutasi untuk diekspor!");
       return;
     }
+
     const pilihJenis = document.getElementById('filterJenisMutasiEkspor').value;
     const targetJenis = (pilihJenis === "KEMATIAN") ? "MENINGGAL" : pilihJenis;
-
     const filtered = globalMutasi.filter(m => targetJenis === "SEMUA" || m.jenis === targetJenis);
+
     if (filtered.length === 0) {
       alert("Belum ada data untuk kategori mutasi yang dipilih.");
       return;
     }
 
-    const headers = ["No", "Padukuhan", "Tanggal_Peristiwa", "Bulan_Tahun", "Jenis_Mutasi", "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Alamat", "Keterangan"];
+    const headers = [
+      "No", "Padukuhan", "Tanggal_Peristiwa", "Bulan_Tahun", "Jenis_Mutasi",
+      "No_KK", "NIK", "Nama_Lengkap", "Jenis_Kelamin", "Alamat", "Keterangan"
+    ];
+
     const rows = filtered.map((m, i) => [
       i + 1,
       m.padukuhan === "MENDIR0" ? "MENDIRO" : m.padukuhan,
       m.tgl, m.bulan_tahun, m.jenis, m.no_kk, m.nik, m.nama, m.jk, m.alamat, m.ket
     ]);
 
-    const namaPrefix = pilihJenis === "SEMUA" ? "Buku_Mutasi_LAMPID" : `Mutasi_${pilihJenis.replace(/\s+/g, "_")}`;
-    downloadFileExcel(`LAPORAN MUTASI (${pilihJenis})`, headers, rows, namaPrefix);
+    const namaFile = pilihJenis === "SEMUA" ? "Buku_Mutasi_Semua" : `Mutasi_${pilihJenis.replace(/\s+/g, '_')}`;
+    downloadFileExcel(`BUKU CATATAN MUTASI PENDUDUK (${pilihJenis})`, headers, rows, namaFile);
   }
 
   function eksporExcelSuratKeluar() {
@@ -4087,14 +4288,15 @@
       alert("Belum ada data Agenda Surat Keluar untuk diekspor!");
       return;
     }
-    const headers = ["No", "Padukuhan", "Tahun", "No_Urut", "Nomor_Surat", "Tanggal_Surat", "Jenis_Surat", "Tujuan_Surat", "Perihal", "Keterangan"];
+
+    const headers = ["No", "Padukuhan", "Tahun", "No_Urut", "Nomor_Surat", "Tanggal_Surat", "Jenis_Surat", "Tujuan", "Perihal", "Keterangan"];
     const rows = globalSuratKeluar.map((s, i) => [
       i + 1,
       s.padukuhan === "MENDIR0" ? "MENDIRO" : s.padukuhan,
       s.tahun, s.no_urut, s.nomor_surat, s.tgl_surat, s.jenis_surat, s.tujuan, s.perihal, s.keterangan
     ]);
 
-    downloadFileExcel("AGENDA SURAT KELUAR", headers, rows, "Agenda_Surat_Keluar");
+    downloadFileExcel("BUKU AGENDA SURAT KELUAR", headers, rows, "Agenda_Surat_Keluar");
   }
 
   function eksporExcelSuratMasuk() {
@@ -4102,14 +4304,15 @@
       alert("Belum ada data Agenda Surat Masuk untuk diekspor!");
       return;
     }
-    const headers = ["No", "Padukuhan", "Tahun", "No_Agenda", "Nomor_Surat_Asal", "Tanggal_Surat", "Tanggal_Diterima", "Pengirim", "Perihal", "Disposisi_Tindak_Lanjut"];
+
+    const headers = ["No", "Padukuhan", "Tahun", "No_Agenda", "Nomor_Surat_Asal", "Tanggal_Surat", "Tanggal_Diterima", "Pengirim", "Perihal", "Tindak_Lanjut"];
     const rows = globalSuratMasuk.map((s, i) => [
       i + 1,
       s.padukuhan === "MENDIR0" ? "MENDIRO" : s.padukuhan,
       s.tahun, s.no_agenda, s.nomor_surat_asal, s.tgl_surat, s.tgl_terima, s.pengirim, s.perihal, s.keterangan
     ]);
 
-    downloadFileExcel("AGENDA SURAT MASUK", headers, rows, "Agenda_Surat_Masuk");
+    downloadFileExcel("BUKU AGENDA SURAT MASUK", headers, rows, "Agenda_Surat_Masuk");
   }
 
   function eksporExcelBansos() {
@@ -4117,11 +4320,13 @@
       alert("Belum ada data Bansos untuk diekspor!");
       return;
     }
-    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Warga", "Program_Bantuan", "Status", "Keterangan"];
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Warga", "Program_Bantuan", "Status_Kepesertaan", "Keterangan"];
     const rows = globalBansos.map((b, i) => [
-      i + 1, b.padukuhan === "MENDIR0" ? "MENDIRO" : b.padukuhan, b.no_kk, b.nik, b.nama, b.program, b.status_bansos, b.keterangan
+      i + 1,
+      b.padukuhan === "MENDIR0" ? "MENDIRO" : b.padukuhan,
+      b.no_kk, b.nik, b.nama, b.program, b.status_bansos, b.keterangan
     ]);
-    downloadFileExcel("DATA PENERIMA BANTUAN SOSIAL (KAMITUWA)", headers, rows, "Data_Bansos_Kamituwa");
+    downloadFileExcel("DAFTAR PENERIMA BANTUAN SOSIAL", headers, rows, "Data_Bansos_SIDUK");
   }
 
   function eksporExcelSasaranKerentanan() {
@@ -4130,11 +4335,13 @@
       alert("Tidak ada data sasaran pada filter saat ini!");
       return;
     }
-    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "JK", "Umur", "RT", "RW", "Pekerjaan"];
+    const headers = ["No", "Padukuhan", "No_KK", "NIK", "Nama_Lengkap", "JK", "Umur_Th", "RT", "RW", "Pekerjaan"];
     const rows = list.map((w, i) => [
-      i + 1, w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan, w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir), w.rt, w.rw, w.pekerjaan
+      i + 1,
+      w.padukuhan === "MENDIR0" ? "MENDIRO" : w.padukuhan,
+      w.no_kk, w.nik, w.nama, w.jk, hitungUmur(w.tgl_lahir), w.rt, w.rw, w.pekerjaan
     ]);
-    downloadFileExcel(`DATA SASARAN KERENTANAN (${activeFilterKerentanan})`, headers, rows, `Sasaran_${activeFilterKerentanan}`);
+    downloadFileExcel(`DAFTAR SASARAN KERENTANAN (${activeFilterKerentanan})`, headers, rows, `Sasaran_${activeFilterKerentanan}`);
   }
 
   function eksporExcelSosbud() {
@@ -4142,11 +4349,11 @@
       alert("Belum ada data Sosial Budaya untuk diekspor!");
       return;
     }
-    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Kelompok", "Ketua_PJ", "Jumlah_Anggota", "Keterangan_Register"];
+    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Sarana", "Ketua_PJ", "Jumlah_Anggota", "Keterangan"];
     const rows = globalSosbud.map((sb, i) => [
       i + 1, sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan, sb.kategori, sb.nama_lembaga, sb.ketua, sb.jumlah_anggota, sb.keterangan
     ]);
-    downloadFileExcel("DATA LEMBAGA SOSIAL & BUDAYA (KAMITUWA)", headers, rows, "Data_Sosbud_Kamituwa");
+    downloadFileExcel("DIREKTORI LEMBAGA SOSIAL & BUDAYA", headers, rows, "Data_Sosbud_SIDUK");
   }
 
   function eksporExcelLayananKamituwa() {
@@ -4154,21 +4361,11 @@
       alert("Belum ada data Register Layanan Kesra untuk diekspor!");
       return;
     }
-    const headers = ["No", "Tanggal", "Padukuhan", "Jenis_Layanan", "Nama_Pemohon", "NIK", "Tujuan_Keterangan"];
+    const headers = ["No", "Tanggal", "Padukuhan", "Jenis_Layanan", "Nama_Pemohon", "NIK", "Tujuan_dan_Keterangan"];
     const rows = globalLayananKm.map((lk, i) => [
       i + 1, lk.tanggal, lk.padukuhan === "MENDIR0" ? "MENDIRO" : lk.padukuhan, lk.jenis_layanan, lk.nama_pemohon, lk.nik, lk.keterangan
     ]);
-    downloadFileExcel("REGISTER LAYANAN KESEJAHTERAAN (KAMITUWA)", headers, rows, "Register_Layanan_Kamituwa");
-  }
-
-  // Registrasi Service Worker PWA
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./sw.js")
-        .then(() => console.log("SIDUK PWA aktif"))
-        .catch((err) => console.warn("SW gagal:", err));
-    });
+    downloadFileExcel("REGISTER LAYANAN KESEJAHTERAAN RAKYAT", headers, rows, "Register_Layanan_Kamituwa");
   }
 </script>
 </body>
