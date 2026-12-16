@@ -1446,50 +1446,13 @@
         </div>
       </div>
 
+      <!-- REKAP PENERIMA BANSOS DARI 10 PADUKUHAN (TANPA FORM INPUT MENTAH) -->
       <div class="content-card">
-        <div class="section-title text-success mb-2"><i class="bi bi-patch-check-fill"></i> Rekap &amp; Verifikasi Penerima Bantuan Sosial</div>
-        <p class="text-muted small mb-3">Menampilkan seluruh data bantuan sosial yang diinput oleh para Dukuh. Kamituwa dapat memperbarui status usulan atau menambah penerima baru.</p>
-
-        <div class="border rounded-3 p-3 bg-light mb-3">
-          <div class="row g-2">
-            <div class="col-12">
-              <label class="form-label small fw-bold mb-1">Cari Warga / Kepala Keluarga (Ketik Nama atau NIK)</label>
-              <input type="text" id="kmCariWargaBansos" class="form-control form-control-sm mb-1" placeholder="Ketik minimal 3 huruf nama atau NIK..." oninput="saringSelectWargaBansos()">
-              <select id="kmPilihWargaBansos" class="form-select form-select-sm"></select>
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Jenis Program Bantuan</label>
-              <select id="kmJenisBansos" class="form-select form-select-sm">
-                <option value="PKH">PKH (Program Keluarga Harapan)</option>
-                <option value="BPNT / SEMBAKO">BPNT / Bantuan Pangan Sembako</option>
-                <option value="BLT DANA DESA">BLT Dana Desa (Kemiskinan Ekstrem)</option>
-                <option value="PBI-JK (KIS APBN/APBD)">PBI-JK / BPJS Gratis (KIS)</option>
-                <option value="RTLH">Calon / Penerima RTLH</option>
-                <option value="SANTUNAN DUKA / SOSIAL">Santunan Duka / Bantuan Sosial</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Status Kepesertaan</label>
-              <select id="kmStatusBansos" class="form-select form-select-sm">
-                <option value="AKTIF">AKTIF PENERIMA</option>
-                <option value="USULAN BARU">USULAN BARU (MUSKAL)</option>
-                <option value="NONAKTIF / GRADUASI">NONAKTIF / GRADUASI</option>
-              </select>
-            </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label small fw-bold mb-1">Tahun / Keterangan</label>
-              <input type="text" id="kmKetBansos" class="form-control form-control-sm" placeholder="Contoh: Tahap IV 2026 / ID DTKS">
-            </div>
-            <div class="col-12 mt-2">
-              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanDataBansos(false)">
-                💾 Simpan / Perbarui Status Bantuan
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <span class="small fw-bold text-muted">Rekap Penerima Bantuan Sosial (Dari 10 Padukuhan)</span>
+          <div>
+            <div class="section-title text-success mb-0"><i class="bi bi-patch-check-fill"></i> Rekap Penerima Bantuan Sosial (10 Padukuhan)</div>
+            <p class="text-muted small mb-0">Data otomatis terhimpun dari inputan masing-masing Dukuh. Gunakan filter wilayah di bagian atas untuk memilah per padukuhan.</p>
+          </div>
           <div class="d-flex gap-1">
             <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
               <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
@@ -1499,7 +1462,8 @@
             </button>
           </div>
         </div>
-        <div class="table-responsive">
+
+        <div class="table-responsive mt-3">
           <table class="table table-bordered table-hover table-sm align-middle mb-0">
             <thead class="table-success text-nowrap">
               <tr>
@@ -1561,64 +1525,11 @@
     <!-- ========================================== -->
     <section id="page-kamituwa-sosbud" class="app-page" style="display:none;">
       <div class="content-card">
-        <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Rekap Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
-        <p class="text-muted small mb-3">Rekap gabungan dari 10 Padukuhan untuk kelompok seni budaya, kader Posyandu/KPM, PKK, Karang Taruna, serta tempat ibadah &amp; rohaniawan.</p>
-
-        <div class="border rounded-3 p-3 bg-light mb-3">
-          <h6 class="fw-bold text-success mb-2"><i class="bi bi-plus-circle-fill"></i> Tambah Data Lembaga / Kelompok / Sarana</h6>
-          <div class="row g-2">
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Wilayah Padukuhan</label>
-              <select id="sbPadukuhan" class="form-select form-select-sm">
-                <option value="KLIPUH">01. Klipuh</option>
-                <option value="BONOREJO">02. Bonorejo</option>
-                <option value="KRAGILAN">03. Kragilan</option>
-                <option value="SUMURMULING">04. Sumurmuling</option>
-                <option value="GEGULU">05. Gegulu</option>
-                <option value="SEMBUNGAN">06. Sembungan</option>
-                <option value="WONOLOPO">07. Wonolopo</option>
-                <option value="MENDIR0">08. Mendiro</option>
-                <option value="PULO">09. Pulo</option>
-                <option value="PENGKOL">10. Pengkol</option>
-                <option value="KALURAHAN">Tingkat Kalurahan</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Kategori Bidang</label>
-              <select id="sbKategori" class="form-select form-select-sm">
-                <option value="SENI & BUDAYA">🎭 Kelompok Seni &amp; Budaya (Karawitan/Jatilan/dll)</option>
-                <option value="KEAGAMAAN & ROHANIAWAN">🕌 Tempat Ibadah &amp; Kaum/Modin/Marbot</option>
-                <option value="POSYANDU & KADER KESEHATAN">🩺 Posyandu ILP / KPM / Kader Kesehatan</option>
-                <option value="PKK & KETAHANAN KELUARGA">👩‍👧‍👦 PKK / BKB / BKR / BKL</option>
-                <option value="KARANG TARUNA & OLAHRAGA">⚽ Karang Taruna / Klub Olahraga</option>
-              </select>
-            </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label small fw-bold mb-1">Nama Lembaga / Kelompok / Sarana</label>
-              <input type="text" id="sbNama" class="form-control form-control-sm" placeholder="Contoh: Paguyuban Karawitan Laras Madya">
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Ketua / Penanggung Jawab</label>
-              <input type="text" id="sbKetua" class="form-control form-control-sm" placeholder="Nama Ketua / Takmir / Modin">
-            </div>
-            <div class="col-6 col-md-3">
-              <label class="form-label small fw-bold mb-1">Jml Anggota / Pengurus</label>
-              <input type="number" id="sbJumlah" class="form-control form-control-sm" placeholder="Contoh: 25">
-            </div>
-            <div class="col-12 col-md-5">
-              <label class="form-label small fw-bold mb-1">No. HP / No. Register / Keterangan</label>
-              <input type="text" id="sbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. Induk Kebudayaan / Insentif Modin">
-            </div>
-            <div class="col-12 mt-2">
-              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya(false)">
-                💾 Simpan Data Lembaga Sosial Budaya
-              </button>
-            </div>
-          </div>
-        </div>
-
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <span class="small fw-bold text-muted">Direktori Lembaga Sosial, Keagamaan &amp; Kebudayaan</span>
+          <div>
+            <div class="section-title text-success mb-0"><i class="bi bi-bank2"></i> Rekap Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
+            <p class="text-muted small mb-0">Direktori gabungan dari 10 Padukuhan (kelompok seni budaya, kader Posyandu/KPM, PKK, Karang Taruna, serta tempat ibadah &amp; rohaniawan).</p>
+          </div>
           <div class="d-flex gap-1">
             <button class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
               <i class="bi bi-file-earmark-excel-fill"></i> Ekspor Excel
@@ -1628,7 +1539,8 @@
             </button>
           </div>
         </div>
-        <div class="table-responsive">
+
+        <div class="table-responsive mt-3">
           <table class="table table-bordered table-hover table-sm align-middle mb-0">
             <thead class="table-success text-nowrap">
               <tr>
