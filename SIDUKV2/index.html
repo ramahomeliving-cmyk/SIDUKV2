@@ -1241,186 +1241,277 @@
     </section>
 
     <!-- ======================================================== -->
-    <!-- HALAMAN KHUSUS DUKUH: INPUT BANSOS & SOSBUD PADUKUHAN     -->
+    <!-- HALAMAN KHUSUS DUKUH: INPUT BANSOS & SOSBUD (MODERN UI)  -->
     <!-- ======================================================== -->
     <section id="page-dukuh-kesra" class="app-page" style="display:none;">
-      <!-- 1. INPUT BANSOS PADUKUHAN -->
-      <div class="content-card">
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
-          <div class="section-title text-success mb-0"><i class="bi bi-patch-check-fill"></i> Pendataan Penerima Bansos Padukuhan</div>
-          <span class="badge bg-success-subtle text-success rounded-pill">Terkirim Otomatis ke Kamituwa</span>
-        </div>
-        <p class="text-muted small mb-3">Tandai warga penerima PKH, BPNT, BLT, atau ajukan usulan baru dari padukuhan ini agar otomatis terekap oleh Kamituwa.</p>
-
-        <div class="border rounded-3 p-3 bg-light mb-3">
-          <div class="row g-2">
-            <div class="col-12">
-              <label class="form-label small fw-bold mb-1">Cari Warga di Padukuhan Ini (Ketik Nama atau NIK)</label>
-              <input type="text" id="dkCariWargaBansos" class="form-control form-control-sm mb-1" placeholder="Ketik minimal 3 huruf nama atau NIK..." oninput="saringSelectWargaBansos()">
-              <select id="dkPilihWargaBansos" class="form-select form-select-sm"></select>
+      <!-- KARTU RINGKASAN KESRA PADUKUHAN -->
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <div class="p-3 rounded-4 text-white shadow-sm h-100" style="background: linear-gradient(135deg, #065f46 0%, #10b981 100%);">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="small fw-semibold opacity-75">Penerima Bansos</span>
+              <i class="bi bi-heart-pulse-fill fs-5 opacity-75"></i>
             </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Jenis Program Bantuan</label>
-              <select id="dkJenisBansos" class="form-select form-select-sm">
-                <option value="PKH">PKH (Program Keluarga Harapan)</option>
-                <option value="BPNT / SEMBAKO">BPNT / Bantuan Pangan Sembako</option>
-                <option value="BLT DANA DESA">BLT Dana Desa (Kemiskinan Ekstrem)</option>
-                <option value="PBI-JK (KIS APBN/APBD)">PBI-JK / BPJS Gratis (KIS)</option>
-                <option value="RTLH">Calon / Penerima RTLH</option>
-                <option value="SANTUNAN DUKA / SOSIAL">Santunan Duka / Bantuan Sosial</option>
-              </select>
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Status Kepesertaan</label>
-              <select id="dkStatusBansos" class="form-select form-select-sm">
-                <option value="AKTIF">AKTIF PENERIMA</option>
-                <option value="USULAN BARU">USULAN BARU (MUSKAL)</option>
-                <option value="NONAKTIF / GRADUASI">NONAKTIF / GRADUASI</option>
-              </select>
-            </div>
-            <div class="col-12 col-md-4">
-              <label class="form-label small fw-bold mb-1">Tahun / Keterangan</label>
-              <input type="text" id="dkKetBansos" class="form-control form-control-sm" placeholder="Contoh: Penerima Aktif 2026">
-            </div>
-            <div class="col-12 mt-2">
-              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanDataBansos()">
-                💾 Simpan Data Penerima Bantuan
-              </button>
-            </div>
+            <div class="fs-3 fw-bold lh-1" id="statDukuhBansosCount">0</div>
+            <div class="mt-1" style="font-size: 0.7rem; opacity: 0.9;">KPM Terdata di Padukuhan</div>
           </div>
         </div>
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <span class="small fw-bold text-muted">Daftar Penerima Bansos di Padukuhan Ini</span>
-          <div class="d-flex gap-1">
-            <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
-              <i class="bi bi-file-earmark-excel-fill"></i> Excel
-            </button>
-            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFBansos()">
-              <i class="bi bi-printer-fill"></i> PDF (F4)
-            </button>
+        <div class="col-6">
+          <div class="p-3 rounded-4 text-white shadow-sm h-100" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="small fw-semibold opacity-75">Lembaga &amp; Sarana</span>
+              <i class="bi bi-bank2 fs-5 opacity-75"></i>
+            </div>
+            <div class="fs-3 fw-bold lh-1" id="statDukuhSosbudCount">0</div>
+            <div class="mt-1" style="font-size: 0.7rem; opacity: 0.9;">Seni, Masjid, Posyandu, PKK</div>
           </div>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-bordered table-hover table-sm align-middle mb-0">
-            <thead class="table-success text-nowrap">
-              <tr>
-                <th class="text-center">No</th>
-                <th>Padukuhan</th>
-                <th>NIK</th>
-                <th>Nama Warga</th>
-                <th>Program</th>
-                <th>Status</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyDukuhBansos"></tbody>
-          </table>
         </div>
       </div>
 
-      <!-- 2. INPUT KELEMBAGAAN SOSIAL BUDAYA & ARSIP AKTE PADUKUHAN (ADAPTIF) -->
-      <div class="content-card">
-        <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
-        <p class="text-muted small mb-3">Catat kelompok seni/budaya, masjid/mushola &amp; kaum/modin/marbot, posyandu, PKK, karang taruna, beserta arsip Akte / SK terdaftar.</p>
+      <!-- SUB-NAVIGASI PILL MODERN -->
+      <div class="content-card p-2 mb-3">
+        <ul class="nav nav-pills nav-fill gap-1" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill fw-bold small py-2" data-bs-toggle="pill" data-bs-target="#tab-dk-bansos" type="button">
+              <i class="bi bi-patch-check-fill me-1"></i> Bansos &amp; KPM
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill fw-bold small py-2" data-bs-toggle="pill" data-bs-target="#tab-dk-sosbud" type="button">
+              <i class="bi bi-bank2 me-1"></i> Lembaga &amp; Budaya
+            </button>
+          </li>
+        </ul>
+      </div>
 
-        <div class="border rounded-3 p-3 bg-light mb-3">
-          <h6 class="fw-bold text-success mb-2"><i class="bi bi-plus-circle-fill"></i> Tambah Data Lembaga / Kelompok / Sarana</h6>
-          <div class="row g-2">
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Wilayah Padukuhan</label>
-              <input type="text" id="dkSbPadukuhanLabel" class="form-control form-control-sm fw-bold bg-white" readonly>
-            </div>
-            <div class="col-6 col-md-4">
-              <label class="form-label small fw-bold mb-1">Kategori Bidang</label>
-              <select id="dkSbKategori" class="form-select form-select-sm border-success fw-semibold" onchange="ubahFormSosbudDinamis()">
-                <option value="SENI & BUDAYA">🎭 Kelompok Seni &amp; Budaya (Karawitan/Jatilan/dll)</option>
-                <option value="KEAGAMAAN & ROHANIAWAN">🕌 Tempat Ibadah &amp; Kaum/Modin/Marbot</option>
-                <option value="POSYANDU & KADER KESEHATAN">🩺 Posyandu ILP / KPM / Kader Kesehatan</option>
-                <option value="PKK & KETAHANAN KELUARGA">👩‍👧‍👦 PKK / BKB / BKR / BKL</option>
-                <option value="KARANG TARUNA & OLAHRAGA">⚽ Karang Taruna / Klub Olahraga</option>
-              </select>
-            </div>
-            <div class="col-12 col-md-4">
-              <label id="lblDkSbNama" class="form-label small fw-bold mb-1">Nama Paguyuban / Kelompok Seni</label>
-              <input type="text" id="dkSbNama" class="form-control form-control-sm" placeholder="Contoh: Paguyuban Karawitan Sekar Laras">
-            </div>
-            <div class="col-6 col-md-4">
-              <label id="lblDkSbKetua" class="form-label small fw-bold mb-1">Ketua Paguyuban / Kelompok</label>
-              <input type="text" id="dkSbKetua" class="form-control form-control-sm" placeholder="Nama Ketua Kelompok Seni">
-            </div>
-            <div class="col-6 col-md-3">
-              <label id="lblDkSbJumlah" class="form-label small fw-bold mb-1">Jml Anggota / Pengrawit</label>
-              <input type="number" id="dkSbJumlah" class="form-control form-control-sm" placeholder="Contoh: 20">
-            </div>
-            <div class="col-12 col-md-5">
-              <label id="lblDkSbNomorAkte" class="form-label small fw-bold mb-1">Nomor Induk Kesenian (NIK) / Akte</label>
-              <input type="text" id="dkSbNomorAkte" class="form-control form-control-sm" placeholder="Contoh: 431/128/DISBUD/2025">
+      <div class="tab-content">
+        <!-- TAB A: PENDATAAN PENERIMA BANSOS -->
+        <div class="tab-pane fade show active" id="tab-dk-bansos">
+          <div class="content-card">
+            <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+              <div>
+                <div class="section-title text-success mb-1">
+                  <i class="bi bi-patch-check-fill"></i> Pendataan Penerima Bansos
+                </div>
+                <p class="text-muted small mb-0">Data otomatis terhubung ke rekap Kamituwa Kalurahan.</p>
+              </div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 0.68rem;">
+                <i class="bi bi-cloud-check-fill"></i> Live Sync
+              </span>
             </div>
 
-            <!-- UPLOAD / FOTO AKTE KESENIAN / SK LEMBAGA -->
-            <div class="col-12">
-              <label id="lblDkSbUpload" class="form-label small fw-bold mb-1">Unggah Foto / Scan Akte Kesenian (Opsional)</label>
-              <input type="file" id="dkSbFileAkteKamera" accept="image/*" capture="environment" class="d-none" onchange="onFileAkteDipilih(this)">
-              <input type="file" id="dkSbFileAkteGaleri" accept="image/*,.pdf" class="d-none" onchange="onFileAkteDipilih(this)">
+            <div class="p-3 rounded-4 border bg-light mb-3">
+              <div class="row g-2">
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-dark mb-1">
+                    <i class="bi bi-search text-success"></i> Cari &amp; Pilih Warga (Nama / NIK)
+                  </label>
+                  <input type="text" id="dkCariWargaBansos" class="form-control mb-2 rounded-3" placeholder="Ketik minimal 3 huruf nama warga atau NIK..." oninput="saringSelectWargaBansos()">
+                  <select id="dkPilihWargaBansos" class="form-select fw-semibold rounded-3"></select>
+                </div>
 
-              <div class="d-flex flex-wrap gap-2 align-items-center bg-white border rounded-3 p-2">
-                <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold" onclick="document.getElementById('dkSbFileAkteKamera').click()">
-                  <i class="bi bi-camera-fill"></i> <span id="btnTextKameraSosbud">Foto Langsung Dokumen</span>
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-bold text-dark mb-1">Jenis Program Bantuan</label>
+                  <select id="dkJenisBansos" class="form-select rounded-3">
+                    <option value="PKH">PKH (Program Keluarga Harapan)</option>
+                    <option value="BPNT / SEMBAKO">BPNT / Bantuan Pangan Sembako</option>
+                    <option value="BLT DANA DESA">BLT Dana Desa (Kemiskinan Ekstrem)</option>
+                    <option value="PBI-JK (KIS APBN/APBD)">PBI-JK / BPJS Gratis (KIS)</option>
+                    <option value="RTLH">Calon / Penerima RTLH</option>
+                    <option value="SANTUNAN DUKA / SOSIAL">Santunan Duka / Bantuan Sosial</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label small fw-bold text-dark mb-1">Status Kepesertaan</label>
+                  <select id="dkStatusBansos" class="form-select rounded-3">
+                    <option value="AKTIF">AKTIF PENERIMA</option>
+                    <option value="USULAN BARU">USULAN BARU (MUSKAL)</option>
+                    <option value="NONAKTIF / GRADUASI">NONAKTIF / GRADUASI</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-dark mb-1">Tahun / Keterangan Tambahan</label>
+                  <input type="text" id="dkKetBansos" class="form-control rounded-3" placeholder="Contoh: Penerima Aktif 2026 / Usulan Muskal">
+                </div>
+
+                <div class="col-12 mt-3">
+                  <button class="btn btn-success w-100 py-2.5 fw-bold rounded-pill shadow-sm d-flex align-items-center justify-content-center gap-2" onclick="simpanDataBansos()">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                    <span>Simpan Data Penerima Bantuan</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pt-1">
+              <span class="small fw-bold text-dark"><i class="bi bi-list-check text-success"></i> Daftar Penerima Terdata</span>
+              <div class="d-flex gap-1">
+                <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelBansos()">
+                  <i class="bi bi-file-earmark-excel-fill"></i> Excel
                 </button>
-                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold" onclick="document.getElementById('dkSbFileAkteGaleri').click()">
-                  <i class="bi bi-images"></i> Ambil dari Galeri / PDF
-                </button>
-                <span id="dkSbNamaFileAkte" class="small text-muted">Belum ada file dokumen dipilih</span>
-                <button type="button" id="btnHapusFileAkte" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="display:none;" onclick="resetFileAkte()">
-                  <i class="bi bi-x-circle-fill"></i> Hapus
+                <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFBansos()">
+                  <i class="bi bi-printer-fill"></i> PDF F4
                 </button>
               </div>
-              <div id="previewAkteBox" class="mt-2 text-center bg-white border rounded-3 p-2" style="display:none;">
-                <img id="imgPreviewAkte" class="img-fluid rounded" style="max-height: 160px; object-fit: contain;">
-              </div>
             </div>
 
-            <div class="col-12">
-              <label id="lblDkSbKeterangan" class="form-label small fw-bold mb-1">No. HP / Jadwal Latihan &amp; Keterangan</label>
-              <input type="text" id="dkSbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. HP Ketua / Aktif Latihan Malam Minggu">
-            </div>
-            <div class="col-12 mt-2">
-              <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya()">
-                💾 Simpan Data Lembaga &amp; Arsip Dokumen
-              </button>
+            <div class="table-responsive rounded-3 border">
+              <table class="table table-hover table-sm align-middle mb-0">
+                <thead class="table-success text-nowrap">
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Padukuhan</th>
+                    <th>NIK</th>
+                    <th>Nama Warga</th>
+                    <th>Program</th>
+                    <th>Status</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyDukuhBansos"></tbody>
+              </table>
             </div>
           </div>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <span class="small fw-bold text-muted">Direktori Lembaga Sosial &amp; Budaya Padukuhan</span>
-          <div class="d-flex gap-1">
-            <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
-              <i class="bi bi-file-earmark-excel-fill"></i> Excel
-            </button>
-            <button class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSosbud()">
-              <i class="bi bi-printer-fill"></i> PDF (F4)
-            </button>
+        <!-- TAB B: KELEMBAGAAN SOSIAL, ADAT & KEBUDAYAAN (ADAPTIF) -->
+        <div class="tab-pane fade" id="tab-dk-sosbud">
+          <div class="content-card">
+            <div class="section-title text-primary mb-1">
+              <i class="bi bi-bank2"></i> Kelembagaan Sosial, Adat &amp; Budaya
+            </div>
+            <p class="text-muted small mb-3">Pilih kategori bidang di bawah; kolom formulir akan menyesuaikan jenis lembaga atau sarana secara otomatis.</p>
+
+            <!-- BANNER IDENTITAS KATEGORI AKTIF -->
+            <div id="bannerKategoriSosbud" class="p-3 rounded-4 mb-3 text-white d-flex align-items-center gap-3 shadow-sm" style="background: linear-gradient(135deg, #0f294a 0%, #1d4ed8 100%);">
+              <div id="iconKategoriSosbud" class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: rgba(255,255,255,0.16); font-size: 1.4rem;">
+                <i class="bi bi-music-note-beamed"></i>
+              </div>
+              <div style="min-width: 0;">
+                <div class="small opacity-75 fw-semibold" id="subBannerKategoriSosbud">Bidang Kesenian &amp; Tradisi</div>
+                <div class="fw-bold text-truncate" id="judulBannerKategoriSosbud">Kelompok Seni &amp; Budaya</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-4 border bg-light mb-3">
+              <div class="row g-2">
+                <div class="col-12 col-md-5">
+                  <label class="form-label small fw-bold text-dark mb-1">Wilayah Padukuhan</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-white text-primary"><i class="bi bi-geo-alt-fill"></i></span>
+                    <input type="text" id="dkSbPadukuhanLabel" class="form-control fw-bold bg-white text-dark" readonly>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-7">
+                  <label class="form-label small fw-bold text-dark mb-1">Kategori Bidang</label>
+                  <select id="dkSbKategori" class="form-select border-primary fw-bold text-dark" onchange="ubahFormSosbudDinamis()">
+                    <option value="SENI & BUDAYA">Kelompok Seni &amp; Budaya (Karawitan / Jatilan / dll)</option>
+                    <option value="KEAGAMAAN & ROHANIAWAN">Tempat Ibadah &amp; Kaum / Modin / Marbot</option>
+                    <option value="POSYANDU & KADER KESEHATAN">Posyandu ILP / KPM / Kader Kesehatan</option>
+                    <option value="PKK & KETAHANAN KELUARGA">PKK / BKB / BKR / BKL</option>
+                    <option value="KARANG TARUNA & OLAHRAGA">Karang Taruna / Klub Olahraga</option>
+                  </select>
+                </div>
+
+                <div class="col-12">
+                  <label id="lblDkSbNama" class="form-label small fw-bold text-dark mb-1">Nama Paguyuban / Kelompok Seni</label>
+                  <input type="text" id="dkSbNama" class="form-control rounded-3" placeholder="Contoh: Paguyuban Karawitan Sekar Laras">
+                </div>
+
+                <div class="col-12 col-md-7">
+                  <label id="lblDkSbKetua" class="form-label small fw-bold text-dark mb-1">Ketua Paguyuban / Kelompok</label>
+                  <input type="text" id="dkSbKetua" class="form-control rounded-3" placeholder="Nama Ketua Kelompok Seni">
+                </div>
+
+                <div class="col-12 col-md-5">
+                  <label id="lblDkSbJumlah" class="form-label small fw-bold text-dark mb-1">Jml Anggota / Pengrawit</label>
+                  <input type="number" id="dkSbJumlah" class="form-control rounded-3" placeholder="Contoh: 20">
+                </div>
+
+                <div class="col-12">
+                  <label id="lblDkSbNomorAkte" class="form-label small fw-bold text-dark mb-1">Nomor Induk Kesenian (NIK) / Akte</label>
+                  <input type="text" id="dkSbNomorAkte" class="form-control rounded-3" placeholder="Contoh: 431/128/DISBUD/2025">
+                </div>
+
+                <!-- KOTAK UPLOAD DOKUMEN MODERN -->
+                <div class="col-12">
+                  <label id="lblDkSbUpload" class="form-label small fw-bold text-dark mb-1">Unggah Foto / Scan Akte Kesenian (Opsional)</label>
+                  <input type="file" id="dkSbFileAkteKamera" accept="image/*" capture="environment" class="d-none" onchange="onFileAkteDipilih(this)">
+                  <input type="file" id="dkSbFileAkteGaleri" accept="image/*,.pdf" class="d-none" onchange="onFileAkteDipilih(this)">
+
+                  <div class="bg-white border rounded-4 p-3" style="border-style: dashed !important; border-color: #93c5fd !important;">
+                    <div class="row g-2">
+                      <div class="col-6">
+                        <button type="button" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold py-2" onclick="document.getElementById('dkSbFileAkteKamera').click()">
+                          <i class="bi bi-camera-fill"></i> <span id="btnTextKameraSosbud">Kamera</span>
+                        </button>
+                      </div>
+                      <div class="col-6">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-100 rounded-pill fw-bold py-2" onclick="document.getElementById('dkSbFileAkteGaleri').click()">
+                          <i class="bi bi-folder2-open"></i> Galeri / PDF
+                        </button>
+                      </div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top">
+                      <span id="dkSbNamaFileAkte" class="small text-muted text-truncate">Belum ada file dokumen dipilih</span>
+                      <button type="button" id="btnHapusFileAkte" class="btn btn-sm btn-link text-danger text-decoration-none p-0 ms-2 fw-bold" style="display:none;" onclick="resetFileAkte()">
+                        <i class="bi bi-trash3-fill"></i> Hapus
+                      </button>
+                    </div>
+                    <div id="previewAkteBox" class="mt-2 text-center bg-light rounded-3 p-2" style="display:none;">
+                      <img id="imgPreviewAkte" class="img-fluid rounded shadow-sm" style="max-height: 160px; object-fit: contain;">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <label id="lblDkSbKeterangan" class="form-label small fw-bold text-dark mb-1">No. HP / Jadwal Latihan &amp; Keterangan</label>
+                  <input type="text" id="dkSbKeterangan" class="form-control rounded-3" placeholder="Contoh: No. HP Ketua / Aktif Latihan Malam Minggu">
+                </div>
+
+                <div class="col-12 mt-3">
+                  <button class="btn btn-primary w-100 py-2.5 fw-bold rounded-pill shadow-sm d-flex align-items-center justify-content-center gap-2" onclick="simpanSosialBudaya()">
+                    <i class="bi bi-cloud-arrow-up-fill fs-5"></i>
+                    <span>Simpan Data Lembaga &amp; Arsip</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pt-1">
+              <span class="small fw-bold text-dark"><i class="bi bi-collection-fill text-primary"></i> Direktori Lembaga Terdata</span>
+              <div class="d-flex gap-1">
+                <button class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold" onclick="eksporExcelSosbud()">
+                  <i class="bi bi-file-earmark-excel-fill"></i> Excel
+                </button>
+                <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="printPDFSosbud()">
+                  <i class="bi bi-printer-fill"></i> PDF F4
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive rounded-3 border">
+              <table class="table table-hover table-sm align-middle mb-0">
+                <thead class="table-primary text-nowrap">
+                  <tr>
+                    <th class="text-center">No</th>
+                    <th>Padukuhan</th>
+                    <th>Kategori</th>
+                    <th>Nama Lembaga / Sarana</th>
+                    <th>Ketua / PJ</th>
+                    <th class="text-center">Anggota</th>
+                    <th>No. Akte / SK</th>
+                    <th class="text-center">Dokumen</th>
+                    <th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyDukuhSosbud"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-        <div class="table-responsive">
-          <table class="table table-bordered table-hover table-sm align-middle mb-0">
-            <thead class="table-success text-nowrap">
-              <tr>
-                <th class="text-center">No</th>
-                <th>Padukuhan</th>
-                <th>Kategori</th>
-                <th>Nama Lembaga / Sarana</th>
-                <th>Ketua / PJ</th>
-                <th class="text-center">Anggota</th>
-                <th>No. Akte / SK</th>
-                <th class="text-center">Dokumen</th>
-                <th>Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="tbodyDukuhSosbud"></tbody>
-          </table>
         </div>
       </div>
     </section>
