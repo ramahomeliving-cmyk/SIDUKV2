@@ -1319,10 +1319,10 @@
         </div>
       </div>
 
-      <!-- 2. INPUT KELEMBAGAAN SOSIAL BUDAYA PADUKUHAN -->
+      <!-- 2. INPUT KELEMBAGAAN SOSIAL BUDAYA & ARSIP AKTE PADUKUHAN -->
       <div class="content-card">
         <div class="section-title text-success mb-1"><i class="bi bi-bank2"></i> Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
-        <p class="text-muted small mb-3">Catat kelompok seni/budaya, masjid/mushola &amp; kaum/modin/marbot, posyandu, PKK, dan karang taruna di padukuhan ini.</p>
+        <p class="text-muted small mb-3">Catat kelompok seni/budaya, masjid/mushola &amp; kaum/modin/marbot, posyandu, PKK, karang taruna, beserta arsip Akte / SK terdaftar.</p>
 
         <div class="border rounded-3 p-3 bg-light mb-3">
           <h6 class="fw-bold text-success mb-2"><i class="bi bi-plus-circle-fill"></i> Tambah Data Lembaga / Kelompok / Sarana</h6>
@@ -1343,7 +1343,7 @@
             </div>
             <div class="col-12 col-md-4">
               <label class="form-label small fw-bold mb-1">Nama Lembaga / Kelompok / Sarana</label>
-              <input type="text" id="dkSbNama" class="form-control form-control-sm" placeholder="Contoh: Paguyuban Karawitan Laras Madya">
+              <input type="text" id="dkSbNama" class="form-control form-control-sm" placeholder="Contoh: Paguyuban Karawitan Sekar Laras">
             </div>
             <div class="col-6 col-md-4">
               <label class="form-label small fw-bold mb-1">Ketua / Penanggung Jawab</label>
@@ -1351,15 +1351,43 @@
             </div>
             <div class="col-6 col-md-3">
               <label class="form-label small fw-bold mb-1">Jml Anggota / Pengurus</label>
-              <input type="number" id="dkSbJumlah" class="form-control form-control-sm" placeholder="Contoh: 25">
+              <input type="number" id="dkSbJumlah" class="form-control form-control-sm" placeholder="Contoh: 15">
             </div>
             <div class="col-12 col-md-5">
-              <label class="form-label small fw-bold mb-1">No. HP / No. Register / Keterangan</label>
-              <input type="text" id="dkSbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. HP Ketua / Aktif Latihan">
+              <label class="form-label small fw-bold mb-1">Nomor Akte / SK / NIK Kesenian (Jika Ada)</label>
+              <input type="text" id="dkSbNomorAkte" class="form-control form-control-sm" placeholder="Contoh: 431/128/DISBUD/2025">
+            </div>
+
+            <!-- UPLOAD / FOTO AKTE KESENIAN / SK LEMBAGA -->
+            <div class="col-12">
+              <label class="form-label small fw-bold mb-1">Unggah Foto / Scan Akte Kesenian / SK Lembaga (Opsional)</label>
+              <input type="file" id="dkSbFileAkteKamera" accept="image/*" capture="environment" class="d-none" onchange="onFileAkteDipilih(this)">
+              <input type="file" id="dkSbFileAkteGaleri" accept="image/*,.pdf" class="d-none" onchange="onFileAkteDipilih(this)">
+
+              <div class="d-flex flex-wrap gap-2 align-items-center bg-white border rounded-3 p-2">
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-bold" onclick="document.getElementById('dkSbFileAkteKamera').click()">
+                  <i class="bi bi-camera-fill"></i> Foto Langsung Akte
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold" onclick="document.getElementById('dkSbFileAkteGaleri').click()">
+                  <i class="bi bi-images"></i> Ambil dari Galeri / PDF
+                </button>
+                <span id="dkSbNamaFileAkte" class="small text-muted">Belum ada file akte dipilih</span>
+                <button type="button" id="btnHapusFileAkte" class="btn btn-sm btn-link text-danger p-0 ms-auto" style="display:none;" onclick="resetFileAkte()">
+                  <i class="bi bi-x-circle-fill"></i> Hapus
+                </button>
+              </div>
+              <div id="previewAkteBox" class="mt-2 text-center bg-white border rounded-3 p-2" style="display:none;">
+                <img id="imgPreviewAkte" class="img-fluid rounded" style="max-height: 160px; object-fit: contain;">
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-bold mb-1">No. HP / Keterangan Tambahan</label>
+              <input type="text" id="dkSbKeterangan" class="form-control form-control-sm" placeholder="Contoh: No. HP Ketua / Aktif Latihan Malam Minggu">
             </div>
             <div class="col-12 mt-2">
               <button class="btn btn-success w-100 fw-bold rounded-pill" onclick="simpanSosialBudaya()">
-                💾 Simpan Data Lembaga Sosial Budaya
+                💾 Simpan Data Lembaga &amp; Arsip Akte
               </button>
             </div>
           </div>
@@ -1386,7 +1414,9 @@
                 <th>Nama Lembaga / Sarana</th>
                 <th>Ketua / PJ</th>
                 <th class="text-center">Anggota</th>
-                <th>Keterangan / Register</th>
+                <th>No. Akte / SK</th>
+                <th class="text-center">Dokumen</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
             <tbody id="tbodyDukuhSosbud"></tbody>
@@ -1578,7 +1608,7 @@
           <div class="section-title text-success mb-0"><i class="bi bi-bank2"></i> Rekap Kelembagaan Sosial, Adat &amp; Kebudayaan</div>
           <span class="badge bg-success-subtle text-success rounded-pill" id="badgeJumlahSosbudKm">0 Data</span>
         </div>
-        <p class="text-muted small mb-3">Direktori gabungan dari 10 Padukuhan (kelompok seni budaya, kader Posyandu/KPM, PKK, Karang Taruna, serta tempat ibadah &amp; rohaniawan).</p>
+        <p class="text-muted small mb-3">Direktori gabungan dari 10 Padukuhan beserta arsip digital Akte Kesenian / SK Terdaftar.</p>
 
         <!-- KOTAK FILTER REKAP SOSBUD -->
         <div class="border rounded-3 p-3 bg-light mb-3">
@@ -1611,8 +1641,8 @@
               </select>
             </div>
             <div class="col-12 col-md-4">
-              <label class="form-label small fw-bold mb-1">Cari Nama Lembaga / Ketua</label>
-              <input type="text" id="filterKmSosbudCari" class="form-control form-control-sm" placeholder="Ketik nama lembaga atau ketua..." oninput="renderFilterSosbudKm()">
+              <label class="form-label small fw-bold mb-1">Cari Nama Lembaga / Ketua / No. Akte</label>
+              <input type="text" id="filterKmSosbudCari" class="form-control form-control-sm" placeholder="Ketik nama lembaga, ketua, atau nomor akte..." oninput="renderFilterSosbudKm()">
             </div>
           </div>
         </div>
@@ -1638,7 +1668,9 @@
                 <th>Nama Lembaga / Sarana</th>
                 <th>Ketua / PJ</th>
                 <th class="text-center">Anggota</th>
-                <th>Keterangan / Register</th>
+                <th>No. Akte / SK</th>
+                <th class="text-center">Dokumen</th>
+                <th>Keterangan</th>
               </tr>
             </thead>
             <tbody id="tbodySosbud"></tbody>
@@ -2368,6 +2400,7 @@
   let globalLayananKm = [];
   let activeFilterKerentanan = "LANSIA_TUNGGAL";
   let modePendatang = false;
+  let fileAkteTerpilih = null;
 
   // State Filter Rentang Usia Tabel Warga
   let tabelUsiaFilter = null;
@@ -3377,6 +3410,42 @@
     }
   }
 
+  function onFileAkteDipilih(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+
+    if (input.id === 'dkSbFileAkteKamera') document.getElementById('dkSbFileAkteGaleri').value = "";
+    else document.getElementById('dkSbFileAkteKamera').value = "";
+
+    document.getElementById('dkSbNamaFileAkte').innerHTML = `<strong class="text-success"><i class="bi bi-check-circle-fill"></i> ${escapeHtml(file.name)}</strong>`;
+    document.getElementById('btnHapusFileAkte').style.display = 'inline-block';
+
+    if (file.type.startsWith('image/')) {
+      kompresGambar(file, function(base64, mimeType) {
+        fileAkteTerpilih = { base64: base64, mime: mimeType, name: file.name };
+        document.getElementById('imgPreviewAkte').src = `data:${mimeType};base64,${base64}`;
+        document.getElementById('previewAkteBox').style.display = 'block';
+      });
+    } else {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64 = e.target.result.split(',')[1];
+        fileAkteTerpilih = { base64: base64, mime: file.type || 'application/pdf', name: file.name };
+        document.getElementById('previewAkteBox').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function resetFileAkte() {
+    fileAkteTerpilih = null;
+    document.getElementById('dkSbFileAkteKamera').value = "";
+    document.getElementById('dkSbFileAkteGaleri').value = "";
+    document.getElementById('dkSbNamaFileAkte').innerText = "Belum ada file akte dipilih";
+    document.getElementById('btnHapusFileAkte').style.display = 'none';
+    document.getElementById('previewAkteBox').style.display = 'none';
+  }
+
   async function simpanSosialBudaya() {
     const nama = document.getElementById('dkSbNama').value.trim();
     const ketua = document.getElementById('dkSbKetua').value.trim();
@@ -3391,10 +3460,14 @@
       nama_lembaga: nama,
       ketua: ketua,
       jumlah_anggota: document.getElementById('dkSbJumlah').value || "0",
+      nomor_akte: document.getElementById('dkSbNomorAkte').value.trim() || "-",
+      fileBase64: fileAkteTerpilih ? fileAkteTerpilih.base64 : "",
+      fileMime: fileAkteTerpilih ? fileAkteTerpilih.mime : "",
+      fileName: fileAkteTerpilih ? fileAkteTerpilih.name : "",
       keterangan: document.getElementById('dkSbKeterangan').value
     };
 
-    showLoader("Menyimpan Data Sosial Budaya...");
+    showLoader(fileAkteTerpilih ? "Mengunggah Foto/File Akte & Menyimpan..." : "Menyimpan Data Sosial Budaya...");
     try {
       const res = await callBackend({ action: "simpanSosbudKamituwa", payload: payload });
       hideLoader();
@@ -3403,7 +3476,9 @@
         document.getElementById('dkSbNama').value = "";
         document.getElementById('dkSbKetua').value = "";
         document.getElementById('dkSbJumlah').value = "";
+        document.getElementById('dkSbNomorAkte').value = "";
         document.getElementById('dkSbKeterangan').value = "";
+        resetFileAkte();
         loadData(false);
       }
     } catch (err) {
@@ -3469,7 +3544,7 @@
     return globalSosbud.filter(sb => {
       if (pad !== 'SEMUA' && (sb.padukuhan || '').toUpperCase() !== pad) return false;
       if (kat !== 'SEMUA' && (sb.kategori || '').toUpperCase() !== kat) return false;
-      if (q && !`${sb.nama_lembaga} ${sb.ketua} ${sb.keterangan}`.toLowerCase().includes(q)) return false;
+      if (q && !`${sb.nama_lembaga} ${sb.ketua} ${sb.nomor_akte || ''} ${sb.keterangan}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }
@@ -3480,18 +3555,25 @@
     if (badge) badge.innerText = `${listKm.length} Data`;
 
     const buildRows = (arr) => arr.length === 0
-      ? `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data lembaga sosial & budaya sesuai filter.</td></tr>`
-      : arr.map((sb, i) => `
-          <tr>
-            <td class="text-center">${i + 1}</td>
-            <td><span class="badge bg-light text-dark border">${sb.padukuhan === 'MENDIR0' ? 'MENDIRO' : sb.padukuhan}</span></td>
-            <td><span class="badge bg-info text-dark">${sb.kategori}</span></td>
-            <td class="fw-bold">${sb.nama_lembaga}</td>
-            <td>${sb.ketua}</td>
-            <td class="text-center">${sb.jumlah_anggota}</td>
-            <td>${sb.keterangan || '-'}</td>
-          </tr>
-        `).join('');
+      ? `<tr><td colspan="9" class="text-center text-muted py-3">Belum ada data lembaga sosial & budaya sesuai filter.</td></tr>`
+      : arr.map((sb, i) => {
+          const btnAkte = sb.link_akte
+            ? `<a href="${escapeHtml(sb.link_akte)}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 fw-bold text-nowrap"><i class="bi bi-file-earmark-check-fill"></i> Lihat Akte</a>`
+            : `<span class="text-muted small">-</span>`;
+          return `
+            <tr>
+              <td class="text-center">${i + 1}</td>
+              <td><span class="badge bg-light text-dark border">${sb.padukuhan === 'MENDIR0' ? 'MENDIRO' : sb.padukuhan}</span></td>
+              <td><span class="badge bg-info text-dark">${sb.kategori}</span></td>
+              <td class="fw-bold">${sb.nama_lembaga}</td>
+              <td>${sb.ketua}</td>
+              <td class="text-center">${sb.jumlah_anggota}</td>
+              <td class="text-nowrap">${sb.nomor_akte || '-'}</td>
+              <td class="text-center">${btnAkte}</td>
+              <td>${sb.keterangan || '-'}</td>
+            </tr>
+          `;
+        }).join('');
 
     const tbodySb = document.getElementById('tbodySosbud');
     if (tbodySb) tbodySb.innerHTML = buildRows(listKm);
@@ -4065,7 +4147,7 @@
 
   function hIsShortCenter(headerText) {
     const h = String(headerText || "").toUpperCase();
-    return h === "NO" || h === "L/P" || h === "JK" || h === "RT" || h === "RW" || h === "UMUR" || h === "AGENDA" || h === "ANGGOTA";
+    return h === "NO" || h === "L/P" || h === "JK" || h === "RT" || h === "RW" || h === "UMUR" || h === "AGENDA" || h === "ANGGOTA" || h === "ARSIP AKTE";
   }
 
   function printPDFWarga() {
@@ -4199,9 +4281,17 @@
       alert("Belum ada data Sosial Budaya sesuai filter untuk dicetak!");
       return;
     }
-    const headers = ["No", "Padukuhan", "Kategori Bidang", "Nama Lembaga / Sarana", "Ketua / PJ", "Anggota", "Keterangan"];
+    const headers = ["No", "Padukuhan", "Kategori Bidang", "Nama Lembaga / Sarana", "Ketua / PJ", "Anggota", "No. Akte / SK", "Arsip Akte", "Keterangan"];
     const rows = list.map((sb, i) => [
-      i + 1, sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan, sb.kategori, sb.nama_lembaga, sb.ketua, sb.jumlah_anggota, sb.keterangan
+      i + 1,
+      sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan,
+      sb.kategori,
+      sb.nama_lembaga,
+      sb.ketua,
+      sb.jumlah_anggota,
+      sb.nomor_akte || "-",
+      sb.link_akte ? "Ada (Terunggah)" : "Belum",
+      sb.keterangan
     ]);
     cetakLaporanPDFF4("DIREKTORI LEMBAGA SOSIAL & BUDAYA", headers, rows);
   }
@@ -4387,9 +4477,17 @@
       alert("Belum ada data Sosial Budaya sesuai filter untuk diekspor!");
       return;
     }
-    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Sarana", "Ketua_PJ", "Jumlah_Anggota", "Keterangan"];
+    const headers = ["No", "Padukuhan", "Kategori_Bidang", "Nama_Lembaga_Sarana", "Ketua_PJ", "Jumlah_Anggota", "Nomor_Akte_SK", "Link_Dokumen_Drive", "Keterangan"];
     const rows = list.map((sb, i) => [
-      i + 1, sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan, sb.kategori, sb.nama_lembaga, sb.ketua, sb.jumlah_anggota, sb.keterangan
+      i + 1,
+      sb.padukuhan === "MENDIR0" ? "MENDIRO" : sb.padukuhan,
+      sb.kategori,
+      sb.nama_lembaga,
+      sb.ketua,
+      sb.jumlah_anggota,
+      sb.nomor_akte || "-",
+      sb.link_akte || "-",
+      sb.keterangan
     ]);
     downloadFileExcel("DIREKTORI LEMBAGA SOSIAL & BUDAYA", headers, rows, "Data_Sosbud_SIDUK");
   }
