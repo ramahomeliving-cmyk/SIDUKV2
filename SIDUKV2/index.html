@@ -1190,11 +1190,14 @@
       </div>
 
       <div class="content-card">
-        <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
           <div class="section-title mb-0"><i class="bi bi-bar-chart-fill text-success"></i> Rekap Penduduk per RT</div>
-          <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:0.68rem;">Ketuk RT lihat warga</span>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold py-1 px-3" style="font-size:0.72rem;" onclick="bukaModalPengurusRTRW()">
+            <i class="bi bi-person-badge-fill"></i> Atur Ketua RT/RW
+          </button>
         </div>
-        <p class="text-muted small mb-3">Sebaran otomatis berdasarkan data warga aktif wilayah terpilih.</p>
+        <p class="text-muted small mb-2">Ketuk kotak RT untuk melihat daftar warga. Nama Ketua RW/RT tampil otomatis.</p>
+        <div id="rekapRWContainer" class="mb-2"></div>
         <div id="rekapRTContainer" class="row g-2">
           <div class="col-12 text-muted small">Memuat rekap RT...</div>
         </div>
@@ -2648,6 +2651,115 @@
   </nav>
 </div>
 
+<!-- ========================================== -->
+<!-- MODAL KELOLA KETUA RT & RW                 -->
+<!-- ========================================== -->
+<div class="modal fade" id="modalPengurusRTRW" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h6 class="modal-title fw-bold"><i class="bi bi-person-badge-fill me-1"></i> Kelola Data Ketua RW &amp; Ketua RT</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body bg-light">
+        <div class="bg-white p-3 rounded-4 border mb-3">
+          <div class="row g-2">
+            <div class="col-12 col-md-4" id="boxPrPadukuhan" style="display:none;">
+              <label class="form-label small fw-bold mb-1">Padukuhan</label>
+              <select id="prPadukuhan" class="form-select form-select-sm fw-bold">
+                <option value="KLIPUH">01. Klipuh</option>
+                <option value="BONOREJO">02. Bonorejo</option>
+                <option value="KRAGILAN">03. Kragilan</option>
+                <option value="SUMURMULING">04. Sumurmuling</option>
+                <option value="GEGULU">05. Gegulu</option>
+                <option value="SEMBUNGAN">06. Sembungan</option>
+                <option value="WONOLOPO">07. Wonolopo</option>
+                <option value="MENDIR0">08. Mendiro</option>
+                <option value="PULO">09. Pulo</option>
+                <option value="PENGKOL">10. Pengkol</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Jabatan</label>
+              <select id="prJabatan" class="form-select form-select-sm fw-bold">
+                <option value="KETUA RT">KETUA RT</option>
+                <option value="KETUA RW">KETUA RW</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Nomor RT / RW</label>
+              <input type="text" id="prNomor" class="form-control form-control-sm fw-bold text-center" placeholder="Contoh: 010">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-bold text-primary mb-1"><i class="bi bi-search"></i> Ambil Cepat dari Data Warga (Opsional)</label>
+              <input type="text" id="prCariWarga" class="form-control form-control-sm mb-1" placeholder="Ketik nama warga untuk isi otomatis Nama & NIK..." oninput="saringWargaPengurus()">
+              <select id="prPilihWarga" class="form-select form-select-sm" onchange="pilihWargaUntukPengurus()">
+                <option value="">-- Pilih dari Daftar Warga (atau ketik manual di bawah) --</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-bold mb-1">Nama Lengkap Ketua</label>
+              <input type="text" id="prNama" class="form-control form-control-sm text-uppercase" placeholder="NAMA KETUA RT/RW" oninput="this.value=this.value.toUpperCase()">
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label small fw-bold mb-1">NIK (Opsional)</label>
+              <input type="text" id="prNik" class="form-control form-control-sm" placeholder="16 Digit NIK">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">No. HP / WhatsApp</label>
+              <input type="tel" id="prHp" class="form-control form-control-sm" placeholder="0812xxxxxxxx">
+            </div>
+            <div class="col-6 col-md-4">
+              <label class="form-label small fw-bold mb-1">Masa Bakti</label>
+              <input type="text" id="prMasaBakti" class="form-control form-control-sm" placeholder="Contoh: 2024-2029">
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Keterangan</label>
+              <input type="text" id="prKet" class="form-control form-control-sm" placeholder="Aktif / SK No...">
+            </div>
+            <div class="col-12 mt-2">
+              <button type="button" class="btn btn-primary w-100 btn-sm fw-bold rounded-pill py-2" onclick="simpanPengurusRTRW()">
+                <i class="bi bi-save-fill me-1"></i> Simpan / Perbarui Data Ketua RT/RW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <span class="small fw-bold text-dark"><i class="bi bi-list-ul text-primary"></i> Daftar Ketua RW &amp; RT Terdata</span>
+          <div class="d-flex gap-1">
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-2 fw-bold bg-white" onclick="eksporExcelPengurusRTRW()">
+              <i class="bi bi-file-earmark-excel-fill"></i> Excel
+            </button>
+            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-2 fw-bold bg-white" onclick="printPDFPengurusRTRW()">
+              <i class="bi bi-printer-fill"></i> PDF F4
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive bg-white rounded-3 border">
+          <table class="table table-hover table-sm align-middle mb-0" style="font-size:0.78rem;">
+            <thead class="table-primary text-nowrap">
+              <tr>
+                <th class="text-center">No</th>
+                <th>Padukuhan</th>
+                <th>Jabatan</th>
+                <th class="text-center">No.</th>
+                <th>Nama Ketua</th>
+                <th>No. HP / WA</th>
+                <th>Masa Bakti</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyPengurusRTRW"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
@@ -2666,6 +2778,7 @@
   let globalBansos = [];
   let globalSosbud = [];
   let globalLayananKm = [];
+  let globalPengurusRTRW = [];
   let activeFilterKerentanan = "LANSIA_TUNGGAL";
   let modePendatang = false;
   let fileAkteTerpilih = null;
@@ -4410,6 +4523,29 @@
       return;
     }
 
+    // TAMPILKAN KETUA RW DI ATAS REKAP RT
+    const rwBox = document.getElementById('rekapRWContainer');
+    if (rwBox) {
+      const listRW = globalPengurusRTRW.filter(p => (p.jabatan || '').toUpperCase() === 'KETUA RW');
+      if (listRW.length > 0) {
+        rwBox.innerHTML = `<div class="d-flex flex-wrap gap-2">` + listRW.map(rw => {
+          const waLink = formatLinkWA(rw.no_hp);
+          const btnWa = waLink
+            ? `<a href="${waLink}" target="_blank" class="btn btn-success btn-sm rounded-pill py-0 px-2 ms-1" style="font-size:0.68rem;"><i class="bi bi-whatsapp"></i></a>`
+            : '';
+          return `
+            <div class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1" style="font-size:0.74rem;">
+              <i class="bi bi-person-badge-fill"></i>
+              <span>RW ${escapeHtml(rw.nomor_wilayah)}: <b>${escapeHtml(rw.nama_ketua)}</b></span>
+              ${btnWa}
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else {
+        rwBox.innerHTML = '';
+      }
+    }
+
     const totalSemuaRT = wargaList.length || 1;
     sortedRT.forEach(rt => {
       const opt = document.createElement('option');
@@ -4421,6 +4557,19 @@
       optUsia.value = rt;
       optUsia.text = "RT " + rt;
       filterUsiaRTSelect.appendChild(optUsia);
+
+      const rtPad = String(rt).padStart(3, "0");
+      const ketuaRT = globalPengurusRTRW.find(p =>
+        (p.jabatan || '').toUpperCase() === 'KETUA RT' &&
+        String(p.nomor_wilayah || '').padStart(3, "0") === rtPad
+      );
+      const waLinkRT = ketuaRT ? formatLinkWA(ketuaRT.no_hp) : '';
+      const infoKetuaHTML = ketuaRT
+        ? `<div class="d-flex align-items-center justify-content-between gap-1 mt-1 pt-1 border-top" style="font-size:0.7rem;">
+             <span class="text-truncate fw-bold text-dark" title="${escapeHtml(ketuaRT.nama_ketua)}"><i class="bi bi-person-fill text-primary"></i> ${escapeHtml(ketuaRT.nama_ketua)}</span>
+             ${waLinkRT ? `<a href="${waLinkRT}" target="_blank" onclick="event.stopPropagation()" class="text-success fs-6 lh-1" title="Chat WA Ketua RT"><i class="bi bi-whatsapp"></i></a>` : ''}
+           </div>`
+        : '';
 
       const pctRT = Math.min(100, Math.round((rtMap[rt].total / totalSemuaRT) * 100));
       const col = document.createElement('div');
@@ -4442,6 +4591,7 @@
               <span class="fw-semibold" style="color:#0284c7;">L: ${rtMap[rt].l}</span>
               <span class="fw-semibold text-danger">P: ${rtMap[rt].p}</span>
             </div>
+            ${infoKetuaHTML}
           </div>
         </div>
       `;
@@ -4505,6 +4655,8 @@
       globalBansos = res.bansosKamituwa || [];
       globalSosbud = res.sosbudKamituwa || [];
       globalLayananKm = res.layananKamituwa || [];
+      globalPengurusRTRW = res.pengurusRTRW || [];
+
 
       let hitungL = 0, hitungP = 0;
       globalWarga.forEach(w => {
@@ -5213,6 +5365,154 @@
 
     const btnKam = document.getElementById('btnTextKameraSosbud');
     if (btnKam) btnKam.innerText = cfg.btnKamera;
+  }
+
+    // ==========================================
+  // KELOLA DATA KETUA RT & RW
+  // ==========================================
+  function formatLinkWA(hp) {
+    let num = String(hp || '').replace(/\D/g, '');
+    if (!num || num.length < 9) return '';
+    if (num.startsWith('0')) num = '62' + num.slice(1);
+    return `https://wa.me/${num}`;
+  }
+
+  function bukaModalPengurusRTRW() {
+    const boxPad = document.getElementById('boxPrPadukuhan');
+    if (boxPad) {
+      boxPad.style.display = (currentSession && currentSession.isAdmin) ? 'block' : 'none';
+      const filterAdm = document.getElementById('adminFilterPadukuhan')?.value;
+      if (filterAdm && filterAdm !== 'SEMUA') {
+        document.getElementById('prPadukuhan').value = filterAdm;
+      }
+    }
+    saringWargaPengurus();
+    renderTabelPengurusRTRW();
+    const modal = new bootstrap.Modal(document.getElementById('modalPengurusRTRW'));
+    modal.show();
+  }
+
+  function saringWargaPengurus() {
+    const q = (document.getElementById('prCariWarga')?.value || '').toLowerCase().trim();
+    const sel = document.getElementById('prPilihWarga');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- Pilih dari Daftar Warga (atau ketik manual di bawah) --</option>';
+    globalWarga
+      .filter(w => (w.nama || '').toLowerCase().includes(q) || (w.nik || '').includes(q))
+      .slice(0, 50)
+      .forEach(w => {
+        const opt = document.createElement('option');
+        opt.value = w.nik;
+        opt.text = `${w.nama} — RT ${w.rt}/RW ${w.rw} (${w.nik})`;
+        sel.appendChild(opt);
+      });
+  }
+
+  function pilihWargaUntukPengurus() {
+    const nik = document.getElementById('prPilihWarga').value;
+    if (!nik) return;
+    const w = globalWarga.find(x => x.nik === nik);
+    if (!w) return;
+    document.getElementById('prNama').value = w.nama || '';
+    document.getElementById('prNik').value = w.nik || '';
+    const jab = document.getElementById('prJabatan').value;
+    if (!document.getElementById('prNomor').value.trim()) {
+      document.getElementById('prNomor').value = (jab === 'KETUA RW') ? (w.rw || '') : (w.rt || '');
+    }
+  }
+
+  async function simpanPengurusRTRW() {
+    const nomor = document.getElementById('prNomor').value.trim();
+    const nama = document.getElementById('prNama').value.trim();
+    if (!nomor || !nama) {
+      alert("Nomor RT/RW dan Nama Lengkap Ketua wajib diisi!");
+      return;
+    }
+
+    const payload = {
+      padukuhan: currentSession.isAdmin ? document.getElementById('prPadukuhan').value : currentSession.padukuhan,
+      jabatan: document.getElementById('prJabatan').value,
+      nomor_wilayah: nomor,
+      nama_ketua: nama,
+      nik: document.getElementById('prNik').value.trim(),
+      no_hp: document.getElementById('prHp').value.trim(),
+      masa_bakti: document.getElementById('prMasaBakti').value.trim(),
+      keterangan: document.getElementById('prKet').value.trim()
+    };
+
+    showLoader("Menyimpan Data Ketua RT/RW...");
+    try {
+      const res = await callBackend({ action: "simpanPengurusRTRW", payload: payload });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        document.getElementById('prNomor').value = "";
+        document.getElementById('prNama').value = "";
+        document.getElementById('prNik').value = "";
+        document.getElementById('prHp').value = "";
+        document.getElementById('prKet').value = "";
+        document.getElementById('prCariWarga').value = "";
+        await loadData(false);
+        renderTabelPengurusRTRW();
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Gagal menyimpan pengurus RT/RW: " + err.message);
+    }
+  }
+
+  function renderTabelPengurusRTRW() {
+    const tbody = document.getElementById('tbodyPengurusRTRW');
+    if (!tbody) return;
+    if (!globalPengurusRTRW || globalPengurusRTRW.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">Belum ada data Ketua RW / RT.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = globalPengurusRTRW.map((p, i) => {
+      const wa = formatLinkWA(p.no_hp);
+      const hpHtml = wa
+        ? `<a href="${wa}" target="_blank" class="text-success fw-bold text-decoration-none text-nowrap"><i class="bi bi-whatsapp"></i> ${escapeHtml(p.no_hp)}</a>`
+        : escapeHtml(p.no_hp || '-');
+      return `
+        <tr>
+          <td class="text-center">${i + 1}</td>
+          <td><span class="badge bg-light text-dark border">${p.padukuhan === 'MENDIR0' ? 'MENDIRO' : p.padukuhan}</span></td>
+          <td><span class="badge ${p.jabatan === 'KETUA RW' ? 'bg-primary' : 'bg-success'}">${escapeHtml(p.jabatan)}</span></td>
+          <td class="text-center fw-bold">${escapeHtml(p.nomor_wilayah)}</td>
+          <td class="fw-bold text-nowrap">${escapeHtml(p.nama_ketua)}</td>
+          <td>${hpHtml}</td>
+          <td class="text-nowrap">${escapeHtml(p.masa_bakti || '-')}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function eksporExcelPengurusRTRW() {
+    if (!globalPengurusRTRW || globalPengurusRTRW.length === 0) {
+      alert("Belum ada data Ketua RT/RW untuk diekspor!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Jabatan", "Nomor_Wilayah", "Nama_Ketua", "NIK", "No_HP", "Masa_Bakti", "Keterangan"];
+    const rows = globalPengurusRTRW.map((p, i) => [
+      i + 1,
+      p.padukuhan === "MENDIR0" ? "MENDIRO" : p.padukuhan,
+      p.jabatan, p.nomor_wilayah, p.nama_ketua, p.nik, p.no_hp, p.masa_bakti, p.keterangan
+    ]);
+    downloadFileExcel("DIREKTORI KETUA RW & KETUA RT", headers, rows, "Direktori_RT_RW_SIDUK");
+  }
+
+  function printPDFPengurusRTRW() {
+    if (!globalPengurusRTRW || globalPengurusRTRW.length === 0) {
+      alert("Belum ada data Ketua RT/RW untuk dicetak!");
+      return;
+    }
+    const headers = ["No", "Padukuhan", "Jabatan", "No.", "Nama Ketua", "NIK", "No. HP", "Masa Bakti", "Keterangan"];
+    const rows = globalPengurusRTRW.map((p, i) => [
+      i + 1,
+      p.padukuhan === "MENDIR0" ? "MENDIRO" : p.padukuhan,
+      p.jabatan, p.nomor_wilayah, p.nama_ketua, maskNomor6Digit(p.nik), p.no_hp, p.masa_bakti, p.keterangan
+    ]);
+    cetakLaporanPDFF4("DIREKTORI KETUA RW & KETUA RT", headers, rows);
   }
 
   // ==========================================
