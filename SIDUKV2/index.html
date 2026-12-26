@@ -5536,6 +5536,94 @@
   }
 
   // ==========================================
+  // EDIT DATA PENDUDUK
+  // ==========================================
+  function bukaModalEditWarga(nik) {
+    const w = globalWarga.find(x => String(x.nik).trim() === String(nik).trim());
+    if (!w) {
+      alert("Data warga tidak ditemukan.");
+      return;
+    }
+
+    const boxPad = document.getElementById('boxEwPadukuhan');
+    if (boxPad) {
+      boxPad.style.display = (currentSession && currentSession.isAdmin) ? 'block' : 'none';
+      document.getElementById('ewPadukuhan').value = w.padukuhan || 'KRAGILAN';
+    }
+
+    document.getElementById('editWargaNikLama').value = w.nik || '';
+    document.getElementById('ewNoKK').value = w.no_kk || '';
+    document.getElementById('ewNIK').value = w.nik || '';
+    document.getElementById('ewNama').value = w.nama || '';
+    document.getElementById('ewJK').value = isPerempuan(w.jk) ? 'PEREMPUAN' : 'LAKI-LAKI';
+    document.getElementById('ewTempatLahir').value = w.tempat_lahir || '';
+    document.getElementById('ewTglLahir').value = w.tgl_lahir || '';
+    document.getElementById('ewAgama').value = w.agama || '';
+    document.getElementById('ewAlamat').value = w.alamat || '';
+    document.getElementById('ewRT').value = w.rt || '';
+    document.getElementById('ewRW').value = w.rw || '';
+    document.getElementById('ewPendidikan').value = w.pendidikan || '';
+    document.getElementById('ewPekerjaan').value = w.pekerjaan || '';
+    document.getElementById('ewStatusKawin').value = w.status_kawin || '';
+    document.getElementById('ewHubungan').value = w.hubungan || '';
+    document.getElementById('ewWN').value = w.kewarganegaraan || 'WNI';
+    document.getElementById('ewAyah').value = w.nama_ayah || '';
+    document.getElementById('ewIbu').value = w.nama_ibu || '';
+
+    const modal = new bootstrap.Modal(document.getElementById('modalEditWarga'));
+    modal.show();
+  }
+
+  async function simpanEditWarga() {
+    const nama = document.getElementById('ewNama').value.trim();
+    const nik = document.getElementById('ewNIK').value.trim();
+    if (!nama || !nik) {
+      alert("NIK dan Nama Lengkap wajib diisi!");
+      return;
+    }
+
+    const payload = {
+      nik_lama: document.getElementById('editWargaNikLama').value,
+      padukuhan: (currentSession && currentSession.isAdmin)
+        ? document.getElementById('ewPadukuhan').value
+        : currentSession.padukuhan,
+      no_kk: document.getElementById('ewNoKK').value.trim(),
+      nik: nik,
+      nama: nama,
+      jk: document.getElementById('ewJK').value,
+      tempat_lahir: document.getElementById('ewTempatLahir').value.trim(),
+      tgl_lahir: document.getElementById('ewTglLahir').value.trim(),
+      alamat: document.getElementById('ewAlamat').value.trim(),
+      rt: document.getElementById('ewRT').value.trim(),
+      rw: document.getElementById('ewRW').value.trim(),
+      agama: document.getElementById('ewAgama').value.trim(),
+      pendidikan: document.getElementById('ewPendidikan').value.trim(),
+      pekerjaan: document.getElementById('ewPekerjaan').value.trim(),
+      status_kawin: document.getElementById('ewStatusKawin').value.trim(),
+      hubungan: document.getElementById('ewHubungan').value.trim(),
+      kewarganegaraan: document.getElementById('ewWN').value.trim() || 'WNI',
+      nama_ayah: document.getElementById('ewAyah').value.trim(),
+      nama_ibu: document.getElementById('ewIbu').value.trim()
+    };
+
+    showLoader("Menyimpan Perubahan Data Warga...");
+    try {
+      const res = await callBackend({ action: "editDataWarga", payload: payload });
+      hideLoader();
+      alert(res.message);
+      if (res.status === "success") {
+        const modalEl = document.getElementById('modalEditWarga');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        if (modalInstance) modalInstance.hide();
+        await loadData(false);
+      }
+    } catch (err) {
+      hideLoader();
+      alert("Gagal menyimpan perubahan: " + err.message);
+    }
+  }
+
+  // ==========================================
   // REGISTRASI SERVICE WORKER PWA
   // ==========================================
   if ('serviceWorker' in navigator) {
