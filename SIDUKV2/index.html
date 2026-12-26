@@ -632,6 +632,29 @@
       flex-shrink: 0;
     }
 
+    /* KARTU REKAP RW (DIBEDAKAN DARI RT) */
+    .rw-tile {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: 15px;
+      padding: 12px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rw-jiwa-badge {
+      background: #0f294a;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     /* KARTU KELOMPOK USIA BERWARNA */
     .age-tile {
       border-radius: 16px;
@@ -4544,20 +4567,58 @@
     }
 
     // TAMPILKAN KETUA RW DI ATAS REKAP RT
+    // TAMPILKAN KARTU REKAP RW (DENGAN NAMA KETUA & JUMLAH WARGA)
     const rwBox = document.getElementById('rekapRWContainer');
     if (rwBox) {
+      const rwMap = {};
+      wargaList.forEach(w => {
+        const rw = String(w.rw || '').trim().padStart(3, '0');
+        if (!rw || rw === '000') return;
+        if (!rwMap[rw]) rwMap[rw] = { total: 0, kk: new Set(), l: 0, p: 0 };
+        rwMap[rw].total++;
+        if (w.no_kk) rwMap[rw].kk.add(w.no_kk);
+        if (isLaki(w.jk)) rwMap[rw].l++;
+        else if (isPerempuan(w.jk)) rwMap[rw].p++;
+      });
+
       const listRW = globalPengurusRTRW.filter(p => (p.jabatan || '').toUpperCase() === 'KETUA RW');
-      if (listRW.length > 0) {
-        rwBox.innerHTML = `<div class="d-flex flex-wrap gap-2">` + listRW.map(rw => {
-          const waLink = formatLinkWA(rw.no_hp);
-          const btnWa = waLink
-            ? `<a href="${waLink}" target="_blank" class="btn btn-success btn-sm rounded-pill py-0 px-2 ms-1" style="font-size:0.68rem;"><i class="bi bi-whatsapp"></i></a>`
-            : '';
+      const semuaNomorRW = [...new Set([
+        ...Object.keys(rwMap),
+        ...listRW.map(p => String(p.nomor_wilayah || '').padStart(3, '0'))
+      ])].sort();
+
+      if (semuaNomorRW.length > 0) {
+        rwBox.innerHTML = `<div class="row g-2 mb-3">` + semuaNomorRW.map(rw => {
+          const stat = rwMap[rw] || { total: 0, kk: new Set(), l: 0, p: 0 };
+          const ketua = listRW.find(p => String(p.nomor_wilayah || '').padStart(3, '0') === rw);
+          const waLink = ketua ? formatLinkWA(ketua.no_hp) : '';
+          const infoKetua = ketua
+            ? `<div class="d-flex align-items-center justify-content-between gap-1 mt-1 pt-1 border-top border-primary-subtle" style="font-size:0.72rem;">
+                 <span class="text-truncate fw-bold text-primary-emphasis" title="${escapeHtml(ketua.nama_ketua)}">
+                   <i class="bi bi-person-badge-fill text-primary"></i> ${escapeHtml(ketua.nama_ketua)}
+                 </span>
+                 ${waLink ? `<a href="${waLink}" target="_blank" class="text-success fs-6 lh-1" title="Chat WA Ketua RW"><i class="bi bi-whatsapp"></i></a>` : ''}
+               </div>`
+            : `<div class="mt-1 pt-1 border-top border-primary-subtle text-muted" style="font-size:0.7rem;">Ketua RW belum diatur</div>`;
+
           return `
-            <div class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1" style="font-size:0.74rem;">
-              <i class="bi bi-person-badge-fill"></i>
-              <span>RW ${escapeHtml(rw.nomor_wilayah)}: <b>${escapeHtml(rw.nama_ketua)}</b></span>
-              ${btnWa}
+            <div class="col-6 col-md-4">
+              <div class="rw-tile">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                    <span class="rt-title-nowrap text-primary-emphasis">RW ${rw}</span>
+                    <span class="rw-jiwa-badge">${stat.total} Jiwa</span>
+                  </div>
+                  <small class="text-primary-emphasis d-block" style="font-size:0.72rem;">${stat.kk.size} KK</small>
+                </div>
+                <div class="mt-2">
+                  <div class="d-flex align-items-center justify-content-between" style="font-size:0.72rem;">
+                    <span class="fw-semibold" style="color:#0284c7;">L: ${stat.l}</span>
+                    <span class="fw-semibold text-danger">P: ${stat.p}</span>
+                  </div>
+                  ${infoKetua}
+                </div>
+              </div>
             </div>
           `;
         }).join('') + `</div>`;
